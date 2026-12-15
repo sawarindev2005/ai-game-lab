@@ -1,0 +1,36 @@
+// ─────────────────────────────────────────────────────────────
+//  ★ รายการเกมทั้งหมด ★
+//  อยากเพิ่มเกมใหม่: สร้างโฟลเดอร์ใน src/games/ แล้วเพิ่มอีก 1 ก้อน {…} ในลิสต์นี้
+// ─────────────────────────────────────────────────────────────
+import DinoJump from './DinoJump/DinoJump.jsx';
+import FruitCatch from './FruitCatch/FruitCatch.jsx';
+import { DINO, DINO_PALETTES, APPLE, FRUIT_PAL } from '../lib/sprites.js';
+
+export const GAMES = [
+  {
+    id: 'dino-jump',
+    title: 'Dino Jump',
+    thai: 'ไดโนกระโดด',
+    desc: 'พาไดโนวิ่งให้ไกลที่สุด กระโดดข้ามกระบองเพชร ระวังนกบิน และเก็บไข่ทองเป็นโบนัส!',
+    level: 2,
+    levelText: 'ปานกลาง',
+    controls: 'กด Space / ↑ หรือแตะจอ = กระโดด (กดค้าง = กระโดดสูงขึ้น)',
+    color: '#7FD8FF',
+    thumb: { rows: DINO.jump, pal: DINO_PALETTES.green },
+    component: DinoJump,
+  },
+  {
+    id: 'fruit-catch',
+    title: 'Fruit Catch',
+    thai: 'ไดโนเก็บผลไม้',
+    desc: 'ขยับไดโนรับผลไม้ที่ตกลงมา เก็บติดกันได้คอมโบ แต่อย่ารับอุกกาบาตนะ!',
+    level: 3,
+    levelText: 'ท้าทาย',
+    controls: 'กด ← → (หรือ A / D) หรือลากนิ้ว/เมาส์บนจอ = ขยับไดโน',
+    color: '#FF8FB1',
+    thumb: { rows: APPLE, pal: FRUIT_PAL },
+    component: FruitCatch,
+  },
+];
+
+export const findGame = (id) => GAMES.find((g) => g.id === id);

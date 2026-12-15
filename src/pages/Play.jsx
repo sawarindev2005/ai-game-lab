@@ -1,0 +1,33 @@
+import { Link, useParams } from 'react-router-dom';
+import { findGame } from '../games/registry.js';
+import MuteButton from '../components/MuteButton.jsx';
+
+export default function Play() {
+  const { id } = useParams();
+  const game = findGame(id);
+  if (!game) {
+    return (
+      <section className="section page center">
+        <h1 className="page-title">ไม่เจอเกมนี้ 😢</h1>
+        <Link to="/games" className="px-btn">← กลับไปเลือกเกม</Link>
+      </section>
+    );
+  }
+  const Game = game.component;
+  return (
+    <section className="section page play">
+      <div className="play-bar">
+        <Link to="/games" className="px-btn px-btn-small">← เลือกเกม</Link>
+        <div className="play-title">
+          <h1>{game.title}</h1>
+          <span>{game.thai}</span>
+        </div>
+        <MuteButton />
+      </div>
+      <div className="game-screen" style={{ '--accent': game.color }}>
+        <Game key={game.id} />
+      </div>
+      <p className="controls">🕹️ {game.controls}</p>
+    </section>
+  );
+}
