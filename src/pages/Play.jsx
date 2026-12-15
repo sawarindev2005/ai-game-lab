@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { findGame } from '../games/registry.js';
+import { findGame, GAMES } from '../games/registry.js';
 import MuteButton from '../components/MuteButton.jsx';
 
 export default function Play() {
@@ -24,7 +24,7 @@ export default function Play() {
         </div>
         <MuteButton />
       </div>
-      <div className="game-screen" style={{ '--accent': game.color }}>
+      <div className={`game-screen frame-${GAMES.indexOf(game) % 2 + 1}`}>
         <Game key={game.id} />
       </div>
       <p className="controls">🕹️ {game.controls}</p>

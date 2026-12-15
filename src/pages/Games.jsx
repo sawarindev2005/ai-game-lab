@@ -3,6 +3,8 @@ import PixelSprite from '../components/PixelSprite.jsx';
 import PixelDino from '../components/PixelDino.jsx';
 import { GAMES } from '../games/registry.js';
 import { sfx } from '../lib/sound.js';
+import { useTokens } from '../lib/theme.js';
+import { DINO_PALETTES } from '../lib/sprites.js';
 
 function Level({ level, text }) {
   return (
@@ -14,6 +16,7 @@ function Level({ level, text }) {
 }
 
 export default function Games() {
+  const tk = useTokens();
   return (
     <section className="section page">
       <div className="page-head">
@@ -28,8 +31,8 @@ export default function Games() {
       <div className="game-grid">
         {GAMES.map((g) => (
           <Link key={g.id} to={`/games/${g.id}`} className="px-card game-card" onClick={() => sfx.click()}>
-            <div className="game-thumb" style={{ background: g.color }}>
-              <PixelSprite rows={g.thumb.rows} pal={g.thumb.pal} scale={g.thumb.rows[0].length > 12 ? 6 : 10} className="float" />
+            <div className="game-thumb">
+              <PixelSprite rows={g.thumb.rows} pal={g.thumb.pal === 'theme-dino' ? { ...DINO_PALETTES[tk.dino], D: tk.ink, K: tk.ink } : g.thumb.pal} scale={g.thumb.rows[0].length > 12 ? 6 : 10} className="float" />
             </div>
             <div className="game-info">
               <h2>{g.title}</h2>

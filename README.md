@@ -60,4 +60,11 @@ import MyGame from './MyGame/MyGame.jsx';
 | `src/games/registry.js` | รายการเกมทั้งหมด |
 | `src/lib/sprites.js` | ภาพ pixel ทั้งหมด (ตัวอักษร 1 ตัว = 1 pixel) |
 | `src/lib/sound.js` | เสียงเอฟเฟกต์ |
-| `src/styles/global.css` | สีและสไตล์ทั้งเว็บ (สีหลักอยู่บนสุดใน `:root`) |
+| `src/styles/global.css` | สีและสไตล์ทั้งเว็บ: ชุดสี **มืด** (`data-theme='dark'`) และ **สว่าง** (`data-theme='light'`) อยู่บนสุดของไฟล์ |
+| `src/lib/theme.js` | ปุ่มสลับ มืด/สว่าง (เปิดครั้งแรก = มืด, จำโหมดที่เลือกไว้) และสีไดโน/ภูเขา/พระอาทิตย์ของแต่ละโหมด |
+| `src/games/shared.js` | สีในเกมของแต่ละโหมด (`GAME_THEMES`) |
+
+## 🌙 / ☀️ โหมดมืด–สว่าง
+
+ปุ่มมุมขวาบนสลับระหว่าง **มืด** (Sunset Purple) และ **สว่าง** (Sunny Meadow) ทั้งเว็บและในเกม
+อยากปรับสีโหมดไหน แก้ที่ `global.css` (หน้าเว็บ), `theme.js` (ภาพ pixel) และ `games/shared.js` (ในเกม)

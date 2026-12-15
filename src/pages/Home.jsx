@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import PixelDino from '../components/PixelDino.jsx';
 import PixelSprite from '../components/PixelSprite.jsx';
 import PixelHills from '../components/PixelHills.jsx';
-import { CLOUD, CLOUD_PAL, sunRows, SUN_PAL, EGG, EGG_PAL } from '../lib/sprites.js';
+import { CLOUD, sunRows, EGG, STAR, STAR_PAL, TROPHY, TROPHY_PAL } from '../lib/sprites.js';
+import { useTokens } from '../lib/theme.js';
 import { sfx } from '../lib/sound.js';
 
 const TAGLINE = 'มาสร้างเกมของตัวเองด้วย AI กันเถอะ!';
@@ -88,28 +89,34 @@ function HeroDino() {
 }
 
 const STEPS = [
-  { n: 1, icon: '🎮', title: 'ลองเล่นเกม', text: 'เข้าเมนู “เกม” ลองเล่นเกมตัวอย่าง แล้วคิดว่าอยากทำเกมแบบไหน' },
-  { n: 2, icon: '🤖', title: 'สั่ง AI สร้างเกม', text: 'เขียน Prompt ให้ชัด: เกมอะไร เล่นยังไง หน้าตาแบบไหน ไฟล์ .html ไฟล์เดียว' },
-  { n: 3, icon: '🏆', title: 'ส่งผลงาน', text: 'เกมเสร็จแล้ว เข้าเมนู “ส่งผลงาน” กรอกฟอร์ม แล้วโชว์ให้เพื่อนลองเล่น' },
+  { n: 1, icon: 'dino', title: 'ลองเล่นเกม', text: 'เข้าเมนู “เกม” ลองเล่นเกมตัวอย่าง แล้วคิดว่าอยากทำเกมแบบไหน' },
+  { n: 2, icon: 'star', title: 'สั่ง AI สร้างเกม', text: 'เขียน Prompt ให้ชัด: เกมอะไร เล่นยังไง หน้าตาแบบไหน ไฟล์ .html ไฟล์เดียว' },
+  { n: 3, icon: 'trophy', title: 'ส่งผลงาน', text: 'เกมเสร็จแล้ว เข้าเมนู “ส่งผลงาน” กรอกฟอร์ม แล้วโชว์ให้เพื่อนลองเล่น' },
 ];
 
 const BODY = [
-  { tag: 'HTML', color: 'var(--sky)', title: 'โครงกระดูก', text: 'บอกว่าในเกมมีอะไรบ้าง ปุ่ม หัวข้อ จอเกม' },
-  { tag: 'CSS', color: 'var(--pink)', title: 'เสื้อผ้า', text: 'แต่งสี ขนาด ตำแหน่ง ให้เกมสวยเป็นสไตล์เรา' },
-  { tag: 'JS', color: 'var(--yellow)', title: 'สมอง + กล้ามเนื้อ', text: 'ทำให้เกมขยับได้ นับคะแนน ตอบสนองเวลากด' },
+  { tag: 'HTML', color: 'var(--tag-1)', title: 'โครงกระดูก', text: 'บอกว่าในเกมมีอะไรบ้าง ปุ่ม หัวข้อ จอเกม' },
+  { tag: 'CSS', color: 'var(--tag-2)', title: 'เสื้อผ้า', text: 'แต่งสี ขนาด ตำแหน่ง ให้เกมสวยเป็นสไตล์เรา' },
+  { tag: 'JS', color: 'var(--tag-3)', title: 'สมอง + กล้ามเนื้อ', text: 'ทำให้เกมขยับได้ นับคะแนน ตอบสนองเวลากด' },
 ];
 
 export default function Home() {
+  const tk = useTokens();
+  const stepIcon = {
+    dino: <PixelDino scale={3} />,
+    star: <PixelSprite rows={STAR} pal={{ ...STAR_PAL, D: tk.ink }} scale={6} />,
+    trophy: <PixelSprite rows={TROPHY} pal={{ ...TROPHY_PAL, D: tk.ink }} scale={5} />,
+  };
   return (
     <>
       <section className="hero">
-        <Stars />
+        {tk.stars && <Stars />}
         <div className="sun" aria-hidden="true">
-          <PixelSprite rows={sunRows(16)} pal={SUN_PAL} scale={8} />
+          <PixelSprite rows={sunRows(16)} pal={tk.sun} scale={8} />
         </div>
-        <div className="cloud c1" aria-hidden="true"><PixelSprite rows={CLOUD} pal={CLOUD_PAL} scale={7} /></div>
-        <div className="cloud c2" aria-hidden="true"><PixelSprite rows={CLOUD} pal={CLOUD_PAL} scale={5} /></div>
-        <div className="cloud c3" aria-hidden="true"><PixelSprite rows={CLOUD} pal={CLOUD_PAL} scale={4} /></div>
+        <div className="cloud c1" aria-hidden="true"><PixelSprite rows={CLOUD} pal={tk.cloud} scale={7} /></div>
+        <div className="cloud c2" aria-hidden="true"><PixelSprite rows={CLOUD} pal={tk.cloud} scale={5} /></div>
+        <div className="cloud c3" aria-hidden="true"><PixelSprite rows={CLOUD} pal={tk.cloud} scale={4} /></div>
 
         <div className="hero-text">
           <p className="hero-kicker">★ INSERT COIN ★</p>
@@ -123,14 +130,14 @@ export default function Home() {
           </div>
         </div>
 
-        <PixelHills className="hills-far" color="#6A4FB0" height={220} base={110} amp1={60} amp2={26} f1={3} f2={7} phase={1} />
-        <PixelHills className="hills-near" color="#3F9E6E" height={150} base={60} amp1={34} amp2={18} f1={2} f2={6} phase={2.4} />
+        <PixelHills className="hills-far" color={tk.far} height={220} base={110} amp1={60} amp2={26} f1={3} f2={7} phase={1} />
+        <PixelHills className="hills-near" color={tk.near} height={150} base={60} amp1={34} amp2={18} f1={2} f2={6} phase={2.4} />
 
         <div className="ground" aria-hidden="true" />
 
-        <div className="walker w1" aria-hidden="true"><PixelDino color="pink" scale={4} speed={150} /></div>
-        <div className="walker w2" aria-hidden="true"><PixelDino color="blue" scale={3} speed={130} /></div>
-        <div className="egg" aria-hidden="true"><PixelSprite rows={EGG} pal={EGG_PAL} scale={5} /></div>
+        <div className="walker w1" aria-hidden="true"><PixelDino color={tk.dino2} scale={4} speed={150} /></div>
+        <div className="walker w2" aria-hidden="true"><PixelDino color={tk.dino3} scale={3} speed={130} /></div>
+        <div className="egg" aria-hidden="true"><PixelSprite rows={EGG} pal={tk.egg} scale={5} /></div>
 
         <HeroDino />
       </section>
@@ -141,7 +148,7 @@ export default function Home() {
           {STEPS.map((s) => (
             <div className="px-card step" key={s.n}>
               <div className="step-num">{s.n}</div>
-              <div className="step-icon" aria-hidden="true">{s.icon}</div>
+              <div className="step-icon" aria-hidden="true">{stepIcon[s.icon]}</div>
               <h3>{s.title}</h3>
               <p>{s.text}</p>
             </div>

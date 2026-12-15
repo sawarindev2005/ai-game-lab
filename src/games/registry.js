@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────
 import DinoJump from './DinoJump/DinoJump.jsx';
 import FruitCatch from './FruitCatch/FruitCatch.jsx';
-import { DINO, DINO_PALETTES, APPLE, FRUIT_PAL } from '../lib/sprites.js';
+import { DINO, APPLE, FRUIT_PAL } from '../lib/sprites.js';
 
 export const GAMES = [
   {
@@ -16,7 +16,7 @@ export const GAMES = [
     levelText: 'ปานกลาง',
     controls: 'กด Space / ↑ หรือแตะจอ = กระโดด (กดค้าง = กระโดดสูงขึ้น)',
     color: '#7FD8FF',
-    thumb: { rows: DINO.jump, pal: DINO_PALETTES.green },
+    thumb: { rows: DINO.jump, pal: 'theme-dino' }, // dino colour follows dark/light mode
     component: DinoJump,
   },
   {
