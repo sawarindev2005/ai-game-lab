@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import PixelIcon from './PixelIcon.jsx';
 import { isMuted, onMuteChange, setMuted } from '../lib/sound.js';
 
 export default function MuteButton() {
@@ -6,7 +7,8 @@ export default function MuteButton() {
   useEffect(() => onMuteChange(setM), []);
   return (
     <button className="px-btn px-btn-small" onClick={() => setMuted(!m)} aria-pressed={m}>
-      {m ? '🔇 เสียงปิด' : '🔊 เสียงเปิด'}
+      <PixelIcon name={m ? 'SPEAKER_OFF' : 'SPEAKER_ON'} />
+      {m ? 'เสียงปิด' : 'เสียงเปิด'}
     </button>
   );
 }

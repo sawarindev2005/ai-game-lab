@@ -5,6 +5,7 @@ import Home from './pages/Home.jsx';
 import Games from './pages/Games.jsx';
 import Play from './pages/Play.jsx';
 import Submit from './pages/Submit.jsx';
+import PixelIcon from './components/PixelIcon.jsx';
 
 export default function App() {
   const { pathname } = useLocation();
@@ -24,7 +25,7 @@ export default function App() {
         </Routes>
       </main>
       <footer className="footer">
-        <p>AI GAME LAB · ทำเกมด้วย HTML + CSS + JS + AI 🦖</p>
+        <p><PixelIcon name="DINO_MINI" />AI GAME LAB · ทำเกมด้วย HTML + CSS + JS + AI</p>
       </footer>
     </div>
   );

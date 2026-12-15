@@ -1,4 +1,5 @@
 // Small helpers shared by the canvas games
+import { drawSprite } from '../lib/sprites.js';
 export const PIXEL_FONT = "'Press Start 2P', Mitr, monospace";
 export const THAI_FONT = "Mitr, Tahoma, sans-serif";
 export const INK = '#2A1B4D';
@@ -120,4 +121,18 @@ export function drawStars(ctx, color, W, maxY, t) {
     const s = i % 5 === 0 ? 4 : 2;
     ctx.fillRect(x, y, s, s);
   }
+}
+
+// Text with a pixel icon in front of it (used instead of emoji on canvas).
+// (cx, cy) is the centre of the icon + text together. icon = an entry of ICONS in src/lib/icons.js
+export function iconLabel(ctx, icon, str, cx, cy, { size = 14, color = INK, font = THAI_FONT, scale = 2, shadow, gap = 6 } = {}) {
+  const iw = icon.rows[0].length * scale;
+  const ih = icon.rows.length * scale;
+  ctx.font = `${size}px ${font}`;
+  const tw = str ? ctx.measureText(str).width : 0;
+  const total = iw + (str ? gap + tw : 0);
+  const x0 = cx - total / 2;
+  const iy = Math.round(cy - ih / 2);
+  drawSprite(ctx, icon.rows, icon.pal, Math.round(x0), iy, scale);
+  if (str) text(ctx, str, x0 + iw + gap, cy, { size, color, font, shadow });
 }

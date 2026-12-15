@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import PixelSprite from '../components/PixelSprite.jsx';
 import PixelDino from '../components/PixelDino.jsx';
+import PixelIcon from '../components/PixelIcon.jsx';
 import { GAMES } from '../games/registry.js';
 import { sfx } from '../lib/sound.js';
 import { useTokens } from '../lib/theme.js';
@@ -39,7 +40,7 @@ export default function Games() {
               <p className="thai">{g.thai}</p>
               <p>{g.desc}</p>
               <Level level={g.level} text={g.levelText} />
-              <span className="px-btn px-btn-small">▶ เล่นเลย</span>
+              <span className="px-btn px-btn-small"><PixelIcon name="PLAY" />เล่นเลย</span>
             </div>
           </Link>
         ))}
@@ -50,7 +51,7 @@ export default function Games() {
             <h2>Coming Soon</h2>
             <p className="thai">เกมของน้องอาจมาอยู่ตรงนี้!</p>
             <p>ทำเกมเจ๋งๆ แล้วส่งผลงานมา เกมที่ดีที่สุดจะได้ขึ้นมาอยู่ในเมนูนี้</p>
-            <Link to="/submit" className="px-btn px-btn-small px-btn-alt">🏆 ส่งผลงาน</Link>
+            <Link to="/submit" className="px-btn px-btn-small px-btn-alt"><PixelIcon name="CUP" />ส่งผลงาน</Link>
           </div>
         </div>
       </div>

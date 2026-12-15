@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import PixelDino from './PixelDino.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
+import PixelIcon from './PixelIcon.jsx';
 
 const LINKS = [
   { to: '/', label: 'หน้าแรก', end: true },
-  { to: '/games', label: '🎮 เกม' },
-  { to: '/submit', label: '🏆 ส่งผลงาน' },
+  { to: '/games', label: 'เกม', icon: 'GAMEPAD' },
+  { to: '/submit', label: 'ส่งผลงาน', icon: 'CUP' },
 ];
 
 export default function NavBar() {
@@ -27,6 +28,7 @@ export default function NavBar() {
       <nav className={`nav-links ${open ? 'open' : ''}`}>
         {LINKS.map((l) => (
           <NavLink key={l.to} to={l.to} end={l.end} className="nav-link" onClick={() => setOpen(false)}>
+            {l.icon && <PixelIcon name={l.icon} />}
             {l.label}
           </NavLink>
         ))}

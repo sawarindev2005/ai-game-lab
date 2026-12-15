@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { ZOMBIE, ZOMBIE_PAL, CACTUS, CACTUS_PAL, sunRows, SUN_PAL, drawSprite } from '../../lib/sprites.js';
 import { sfx, engineStart, engineSet, engineStop } from '../../lib/sound.js';
-import { setupCanvas, text, panel, rand, pick, toGame, makeHills, drawHills, THAI_FONT, PIXEL_FONT, INK } from '../shared.js';
+import { setupCanvas, text, panel, rand, pick, toGame, makeHills, drawHills, iconLabel, THAI_FONT, PIXEL_FONT, INK } from '../shared.js';
+import { ICONS as PX } from '../../lib/icons.js';
 
 // ─────────────────────────────────────────────────────────────
 //  ROAD SMASH: ขับรถชนซอมบี้ เก็บเงิน แต่งรถ แล้วไปให้ถึงเส้นชัย
@@ -867,9 +868,10 @@ export default function RoadSmash() {
     };
 
     // ── ปุ่มบนจอ ──
-    const button = (x, y, w, h, label, onClick, { fill = '#FFD45E', color = INK, size = 16, font = THAI_FONT, disabled = false } = {}) => {
+    const button = (x, y, w, h, label, onClick, { fill = '#FFD45E', color = INK, size = 16, font = THAI_FONT, disabled = false, icon } = {}) => {
       panel(ctx, x, y, w, h - 8, disabled ? '#C9C0DD' : fill);
-      text(ctx, label, x + w / 2, y + h / 2, { size, align: 'center', font, color: disabled ? '#7A6E99' : color });
+      if (icon) iconLabel(ctx, icon, label, x + w / 2, y + h / 2 - 3, { size, font, color: disabled ? '#7A6E99' : color });
+      else text(ctx, label, x + w / 2, y + h / 2, { size, align: 'center', font, color: disabled ? '#7A6E99' : color });
       buttons.push({ x, y, w, h, onClick, disabled });
     };
 
@@ -905,18 +907,19 @@ export default function RoadSmash() {
 
       // ปุ่มกดค้าง (แตะ/คลิกได้)
       holdZones = [];
-      const hz = (id, x, y, w, h, label, col) => {
+      const hz = (id, x, y, w, h, label, col, icon) => {
         const on = holding(id);
         ctx.globalAlpha = on ? 0.95 : 0.6;
         panel(ctx, x, y, w, h - 8, on ? '#FFFFFF' : col);
         ctx.globalAlpha = 1;
-        text(ctx, label, x + w / 2, y + h / 2, { size: 15, align: 'center', font: THAI_FONT });
+        if (icon) iconLabel(ctx, icon, label, x + w / 2, y + h / 2 - 3, { size: 15 });
+        else text(ctx, label, x + w / 2, y + h / 2, { size: 15, align: 'center', font: THAI_FONT });
         holdZones.push({ id, x, y, w, h });
       };
       hz('tiltL', 16, H - 58, 64, 46, '⟲ เงย', '#E4D8FF');
       hz('tiltR', 88, H - 58, 64, 46, 'ก้ม ⟳', '#E4D8FF');
       hz('brake', W - 236, H - 58, 72, 46, 'เบรก', '#FF8FB1');
-      hz('gas', W - 156, H - 58, 140, 46, 'เร่ง ▶', '#6BD66B');
+      hz('gas', W - 156, H - 58, 140, 46, 'เร่ง', '#6BD66B', PX.PLAY);
       if (s.nitro) hz('nitro', W - 156, H - 114, 140, 46, 'ไนตรัส!', '#7FD8FF');
 
       button(W - 110, 34, 94, 34, 'ยอมแพ้', () => { if (!run.end) endRun('quit'); }, { size: 13, fill: '#E4D8FF' });
@@ -979,11 +982,14 @@ export default function RoadSmash() {
       text(ctx, `$${save.money}`, 18, 28, { size: 18, color: '#FFD45E' });
       const st = STAGES[stageSel];
       const locked = stageSel > save.unlocked;
-      button(196, 8, 40, 40, '◀', () => { stageSel = (stageSel + STAGES.length - 1) % STAGES.length; sfx.click(); }, { size: 16, fill: '#E4D8FF' });
+      button(196, 8, 40, 40, '', () => { stageSel = (stageSel + STAGES.length - 1) % STAGES.length; sfx.click(); }, { size: 16, fill: '#E4D8FF', icon: PX.PLAY_L });
       text(ctx, `ด่าน ${stageSel + 1}: ${st.name}`, 400, 20, { size: 17, align: 'center', font: THAI_FONT, color: locked ? '#9C8CC9' : '#FFFFFF' });
-      text(ctx, locked ? '🔒 ผ่านด่านก่อนหน้าก่อนนะ' : `เป้าหมาย ${st.goal} m · ดีที่สุด ${save.best[stageSel]} m${save.cleared.includes(stageSel) ? ' ✔' : ''}`, 400, 40, { size: 13, align: 'center', font: THAI_FONT, color: locked ? '#9C8CC9' : '#C9E9B8' });
-      button(564, 8, 40, 40, '▶', () => { stageSel = (stageSel + 1) % STAGES.length; sfx.click(); }, { size: 16, fill: '#E4D8FF' });
-      button(650, 6, 136, 44, 'ออกรถ! ▶', startRun, { size: 18, fill: '#6BD66B', disabled: locked });
+      const goalStr = `เป้าหมาย ${st.goal} m · ดีที่สุด ${save.best[stageSel]} m`;
+      if (locked) iconLabel(ctx, PX.LOCK, 'ผ่านด่านก่อนหน้าก่อนนะ', 400, 40, { size: 13, color: '#9C8CC9' });
+      else if (save.cleared.includes(stageSel)) iconLabel(ctx, PX.CHECK, goalStr, 400, 40, { size: 13, color: '#C9E9B8' });
+      else text(ctx, goalStr, 400, 40, { size: 13, align: 'center', font: THAI_FONT, color: '#C9E9B8' });
+      button(564, 8, 40, 40, '', () => { stageSel = (stageSel + 1) % STAGES.length; sfx.click(); }, { size: 16, fill: '#E4D8FF', icon: PX.PLAY });
+      button(650, 6, 136, 44, 'ออกรถ!', startRun, { size: 18, fill: '#6BD66B', disabled: locked, icon: PX.PLAY });
 
       // สีรถ
       panel(ctx, 14, 70, 128, 116, '#FFFBF2');
@@ -1077,7 +1083,7 @@ export default function RoadSmash() {
         ? r.last ? 'ผ่านครบทุกด่านแล้ว เก่งมาก!' : 'ด่านใหม่ปลดล็อกแล้ว!'
         : 'เอาเงินไปอัปเกรดรถ แล้วลองใหม่!';
       text(ctx, tip, 400, 342, { size: 15, align: 'center', font: THAI_FONT, color: '#7A6E99' });
-      button(290, 362, 220, 44, 'ไปโรงรถ 🔧', toGarage, { size: 17, fill: '#6BD66B' });
+      button(290, 362, 220, 44, 'ไปโรงรถ', toGarage, { size: 17, fill: '#6BD66B', icon: PX.WRENCH });
     };
 
     // ── ลูป ──

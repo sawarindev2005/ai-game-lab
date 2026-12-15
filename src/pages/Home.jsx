@@ -3,19 +3,20 @@ import { Link } from 'react-router-dom';
 import PixelDino from '../components/PixelDino.jsx';
 import PixelSprite from '../components/PixelSprite.jsx';
 import PixelHills from '../components/PixelHills.jsx';
+import PixelIcon from '../components/PixelIcon.jsx';
 import { CLOUD, sunRows, EGG, STAR, STAR_PAL, TROPHY, TROPHY_PAL } from '../lib/sprites.js';
 import { useTokens } from '../lib/theme.js';
 import { sfx } from '../lib/sound.js';
 
 const TAGLINE = 'มาสร้างเกมของตัวเองด้วย AI กันเถอะ!';
 const SAYINGS = [
-  'สวัสดีน้องๆ! 👋',
+  'สวัสดีน้องๆ!',
   'วันนี้เรามาสร้างเกมกัน!',
   'AI ช่วยเขียนโค้ดได้นะ',
-  'กดฉันอีกสิ! 🦖',
+  'กดฉันอีกสิ!',
   'HTML · CSS · JS ไปเลย!',
   'พร้อมยัง? PRESS START!',
-  'อย่าลืมส่งผลงานน้า 🏆',
+  'อย่าลืมส่งผลงานน้า',
 ];
 
 // Split Thai text into whole characters (so vowels stay with their letters)
@@ -125,8 +126,8 @@ export default function Home() {
           </h1>
           <Typewriter text={TAGLINE} />
           <div className="hero-buttons">
-            <Link to="/games" className="px-btn px-btn-pixel blink-soft" onClick={() => sfx.start()}>▶ PRESS START</Link>
-            <Link to="/submit" className="px-btn px-btn-alt" onClick={() => sfx.click()}>🏆 ส่งผลงาน</Link>
+            <Link to="/games" className="px-btn px-btn-pixel blink-soft" onClick={() => sfx.start()}><PixelIcon name="PLAY" />PRESS START</Link>
+            <Link to="/submit" className="px-btn px-btn-alt" onClick={() => sfx.click()}><PixelIcon name="CUP" />ส่งผลงาน</Link>
           </div>
         </div>
 
@@ -168,7 +169,7 @@ export default function Home() {
           ))}
         </div>
         <div className="cta-row">
-          <Link to="/games" className="px-btn px-btn-big">🎮 ไปเล่นเกมกัน!</Link>
+          <Link to="/games" className="px-btn px-btn-big"><PixelIcon name="GAMEPAD" size={3} />ไปเล่นเกมกัน!</Link>
         </div>
       </section>
     </>

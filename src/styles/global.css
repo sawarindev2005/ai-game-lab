@@ -81,6 +81,13 @@ body {
 a { color: inherit; }
 img, svg { image-rendering: pixelated; }
 .pixel-sprite { display: block; }
+/* small pixel icons used in place of emoji (src/components/PixelIcon.jsx) */
+.px-icon { display: inline-block; vertical-align: middle; margin: 0 6px 2px 0; }
+.px-btn .px-icon { margin: 0; }
+.check .box .px-icon { margin: 0; }
+.nav-link .px-icon { margin-right: 8px; }
+.px-icon.flip { transform: scaleX(-1); margin: 0 0 2px 6px; }
+.lost-dino { display: flex; justify-content: center; margin-bottom: 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* soft CRT scanlines over the whole page */

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import PixelSprite from '../components/PixelSprite.jsx';
 import PixelDino from '../components/PixelDino.jsx';
+import PixelIcon from '../components/PixelIcon.jsx';
 import { TROPHY, TROPHY_PAL } from '../lib/sprites.js';
 import { sfx } from '../lib/sound.js';
 import { useTokens } from '../lib/theme.js';
@@ -37,7 +38,7 @@ export default function Submit() {
             <PixelSprite rows={TROPHY} pal={{ ...TROPHY_PAL, D: tk.ink }} scale={7} className="trophy" />
             <PixelDino scale={7} jumping={all} />
           </div>
-          {all && <p className="yay">เยี่ยมมาก! พร้อมส่งแล้ว ✨</p>}
+          {all && <p className="yay"><PixelIcon name="SPARKLE" />เยี่ยมมาก! พร้อมส่งแล้ว<PixelIcon name="SPARKLE" className="flip" /></p>}
         </div>
 
         <div className="submit-body">
@@ -52,7 +53,7 @@ export default function Submit() {
             {CHECKS.map((c, i) => (
               <label key={c} className={`check ${done[i] ? 'on' : ''}`}>
                 <input type="checkbox" checked={done[i]} onChange={() => toggle(i)} />
-                <span className="box" aria-hidden="true">{done[i] ? '✔' : ''}</span>
+                <span className="box" aria-hidden="true">{done[i] ? <PixelIcon name="CHECK" /> : null}</span>
                 {c}
               </label>
             ))}
@@ -60,7 +61,7 @@ export default function Submit() {
 
           <div className="submit-buttons">
             <a href={FORM_URL} target="_blank" rel="noopener noreferrer" className="px-btn px-btn-big" onClick={() => sfx.start()}>
-              📝 ไปกรอกฟอร์มส่งงาน
+              <PixelIcon name="PENCIL" size={3} />ไปกรอกฟอร์มส่งงาน
             </a>
             <button className="px-btn px-btn-alt" onClick={() => setEmbed(!embed)}>
               {embed ? 'ซ่อนฟอร์ม' : 'กรอกในหน้านี้'}

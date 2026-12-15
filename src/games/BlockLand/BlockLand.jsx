@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { HEART, HEART_PAL, HEART_EMPTY_PAL, drawSprite } from '../../lib/sprites.js';
 import { sfx, beep, noise } from '../../lib/sound.js';
-import { setupCanvas, text, panel, rand, toGame, THAI_FONT, INK } from '../shared.js';
+import { setupCanvas, text, panel, rand, toGame, iconLabel, THAI_FONT, INK } from '../shared.js';
+import { ICONS } from '../../lib/icons.js';
 import {
   WX, WY, WZ, CS, SEA, INFO, RECIPES, CREATIVE_ITEMS, buildAtlas, generateWorld, World, buildChunk, chunkKey, idx, tileUV, growTree,
   ATLAS_COLS, TS,
@@ -845,7 +846,7 @@ export default function BlockLand() {
           if (g.attackCd <= 0) { breakBlock(hit.x, hit.y, hit.z); g.attackCd = 0.2; }
           g.mine = null;
         } else if (inf.pick && !power) {
-          if (!g.mine.warned) { toast('ต้องใช้อีเต้อ ⛏ (คราฟต์จากไม้กระดาน)', '#FF8FB1'); g.mine.warned = true; }
+          if (!g.mine.warned) { toast('ต้องใช้อีเต้อ (คราฟต์จากไม้กระดาน)', '#FF8FB1'); g.mine.warned = true; }
         } else {
           const sp = inf.pick ? power : 1 + power * 0.35;
           g.mine.t += (dt * sp) / inf.hard;
@@ -1054,9 +1055,10 @@ export default function BlockLand() {
     };
 
     // ── วาด UI 2 มิติ ──
-    const button = (x, y, w, h, label, onClick, { fill = '#FFD45E', size = 15, font = THAI_FONT, color = INK } = {}) => {
+    const button = (x, y, w, h, label, onClick, { fill = '#FFD45E', size = 15, font = THAI_FONT, color = INK, icon } = {}) => {
       panel(ctx, x, y, w, h - 8, fill);
-      text(ctx, label, x + w / 2, y + h / 2, { size, align: 'center', font, color });
+      if (icon) iconLabel(ctx, icon, label, x + w / 2, y + h / 2 - 3, { size, font, color });
+      else text(ctx, label, x + w / 2, y + h / 2, { size, align: 'center', font, color });
       buttons.push({ x, y, w, h, onClick });
     };
     const inside = (m, x, y, w, h) => m.x >= x && m.x <= x + w && m.y >= y && m.y <= y + h;
@@ -1129,7 +1131,11 @@ export default function BlockLand() {
       } else text(ctx, g.fly ? 'โหมดสร้างสรรค์ · กำลังบิน (Space ขึ้น / Shift ลง)' : 'โหมดสร้างสรรค์ · กด Space 2 ครั้งเพื่อบิน', W / 2, hy - 14, { size: 13, align: 'center', font: THAI_FONT, color: '#FFFFFF', shadow: INK });
 
       const day = Math.floor(g.time / DAY_LEN) + 1;
-      text(ctx, `วันที่ ${day} ${isNight() ? '🌙' : '☀'}`, 12, 18, { size: 14, font: THAI_FONT, color: '#FFFFFF', shadow: INK });
+      const dayStr = `วันที่ ${day}`;
+      text(ctx, dayStr, 12, 18, { size: 14, font: THAI_FONT, color: '#FFFFFF', shadow: INK });
+      const dayIcon = isNight() ? ICONS.MOON : ICONS.SUN;
+      const dayX = 12 + ctx.measureText(dayStr).width + 8;
+      drawSprite(ctx, dayIcon.rows, dayIcon.pal, dayX, 8, 2);
       text(ctx, `XYZ ${Math.floor(p.x)} ${Math.floor(p.y)} ${Math.floor(p.z)}`, 12, 38, { size: 8, color: '#FFFFFF', shadow: INK });
 
       g.toasts.forEach((t, i) => {
@@ -1141,22 +1147,23 @@ export default function BlockLand() {
       // ปุ่มมือถือ
       holdZones = [];
       if (touchUI) {
-        const hz = (id, x, y, w, h, label) => {
+        const hz = (id, x, y, w, h, label, icon) => {
           const on = [...holds.values()].includes(id);
           ctx.globalAlpha = on ? 0.9 : 0.45;
           panel(ctx, x, y, w, h - 8, on ? '#FFFFFF' : '#E4D8FF');
           ctx.globalAlpha = 1;
-          text(ctx, label, x + w / 2, y + h / 2, { size: 15, align: 'center', font: THAI_FONT });
+          if (icon) iconLabel(ctx, icon, label, x + w / 2, y + h / 2 - 3, { size: 15, scale: label ? 2 : 3 });
+          else text(ctx, label, x + w / 2, y + h / 2, { size: 15, align: 'center', font: THAI_FONT });
           holdZones.push({ id, x, y, w, h });
         };
-        hz('fwd', 66, H - 170, 50, 48, '▲');
-        hz('left', 12, H - 116, 50, 48, '◀');
-        hz('back', 66, H - 116, 50, 48, '▼');
-        hz('right', 120, H - 116, 50, 48, '▶');
+        hz('fwd', 66, H - 170, 50, 48, '', ICONS.UP);
+        hz('left', 12, H - 116, 50, 48, '', ICONS.PLAY_L);
+        hz('back', 66, H - 116, 50, 48, '', ICONS.DOWN);
+        hz('right', 120, H - 116, 50, 48, '', ICONS.PLAY);
         hz('jump', W - 80, H - 116, 66, 54, 'กระโดด');
-        hz('mine', W - 80, H - 180, 66, 54, '⛏ ขุด');
-        hz('place', W - 152, H - 116, 66, 54, '🧱 วาง');
-        button(W - 66, 8, 54, 38, '🎒', () => toggleInv(), { size: 16, fill: '#E4D8FF' });
+        hz('mine', W - 80, H - 180, 66, 54, 'ขุด', ICONS.PICKAXE);
+        hz('place', W - 152, H - 116, 66, 54, 'วาง', ICONS.BRICK);
+        button(W - 66, 8, 54, 38, '', () => toggleInv(), { size: 16, fill: '#E4D8FF', icon: ICONS.BAG });
       }
       if (g.fade > 0) {
         ctx.fillStyle = `rgba(10,5,25,${Math.min(1, g.fade)})`;
@@ -1290,8 +1297,8 @@ export default function BlockLand() {
       ctx.fillRect(0, 0, W, H);
       panel(ctx, 220, 120, 360, 250);
       text(ctx, 'หยุดชั่วคราว', 400, 156, { size: 22, align: 'center', font: THAI_FONT });
-      button(250, 186, 300, 48, '▶ เล่นต่อ', () => requestLock(), { size: 17, fill: '#6BD66B' });
-      button(250, 244, 300, 44, '💾 บันทึกแล้วออกไปหน้าแรก', () => { saveGame(); screen = 'title'; sfx.click(); }, { size: 15, fill: '#E4D8FF' });
+      button(250, 186, 300, 48, 'เล่นต่อ', () => requestLock(), { size: 17, fill: '#6BD66B', icon: ICONS.PLAY });
+      button(250, 244, 300, 44, 'บันทึกแล้วออกไปหน้าแรก', () => { saveGame(); screen = 'title'; sfx.click(); }, { size: 15, fill: '#E4D8FF', icon: ICONS.DISK });
       text(ctx, 'WASD เดิน · Space กระโดด · Shift วิ่ง · E กระเป๋า', 400, 318, { size: 13, align: 'center', font: THAI_FONT, color: '#5A4A80' });
       text(ctx, 'คลิกซ้ายค้าง ขุด/ตี · คลิกขวา วาง/ใช้/กิน · 1–9 เลือกของ', 400, 340, { size: 13, align: 'center', font: THAI_FONT, color: '#5A4A80' });
     };
@@ -1310,12 +1317,12 @@ export default function BlockLand() {
       text(ctx, 'ขุด · สร้าง · ปลูก · คราฟต์ · เอาตัวรอด', W / 2, 114, { size: 18, align: 'center', font: THAI_FONT, color: '#FFFFFF', shadow: INK });
       let y = 150;
       if (hasSave) {
-        button(220, y, 360, 50, '▶ เล่นต่อ (โลกที่เซฟไว้)', () => { pending = { type: 'continue' }; screen = 'loading'; }, { size: 17, fill: '#6BD66B' });
+        button(220, y, 360, 50, 'เล่นต่อ (โลกที่เซฟไว้)', () => { pending = { type: 'continue' }; screen = 'loading'; }, { size: 17, fill: '#6BD66B', icon: ICONS.PLAY });
         y += 62;
       }
       text(ctx, hasSave ? 'หรือสร้างโลกใหม่ (โลกเดิมจะหาย!)' : 'เลือกโหมดสร้างโลกใหม่', W / 2, y + 8, { size: 14, align: 'center', font: THAI_FONT, color: '#FFFFFF', shadow: INK });
-      button(220, y + 24, 175, 50, '⛏ เอาชีวิตรอด', () => { pending = { type: 'new', mode: 'survival' }; screen = 'loading'; }, { size: 15, fill: '#FFD45E' });
-      button(405, y + 24, 175, 50, '🧱 สร้างสรรค์', () => { pending = { type: 'new', mode: 'creative' }; screen = 'loading'; }, { size: 15, fill: '#7FD8FF' });
+      button(220, y + 24, 175, 50, 'เอาชีวิตรอด', () => { pending = { type: 'new', mode: 'survival' }; screen = 'loading'; }, { size: 15, fill: '#FFD45E', icon: ICONS.PICKAXE });
+      button(405, y + 24, 175, 50, 'สร้างสรรค์', () => { pending = { type: 'new', mode: 'creative' }; screen = 'loading'; }, { size: 15, fill: '#7FD8FF', icon: ICONS.BRICK });
       panel(ctx, 150, 372, 500, 100, 'rgba(255,251,242,0.92)');
       [
         'WASD = เดิน · เมาส์ = มองรอบตัว · Space = กระโดด/ว่ายน้ำ · Shift = วิ่ง',

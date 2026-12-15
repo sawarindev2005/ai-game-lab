@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import PixelSprite from '../../components/PixelSprite.jsx';
 import PixelDino from '../../components/PixelDino.jsx';
+import PixelIcon from '../../components/PixelIcon.jsx';
 import { DINO_HEAD, DINO_PALETTES, EGG_SHELL, EGG_SHELL_PAL, BOMB, BOMB_PAL } from '../../lib/sprites.js';
 import { sfx } from '../../lib/sound.js';
 import { useTokens } from '../../lib/theme.js';
@@ -177,7 +178,7 @@ export default function EggPop() {
                   <li><PixelSprite rows={DINO_HEAD} pal={goldPal} scale={2} /> ไดโนทอง <b>+{POINTS.gold}</b></li>
                   <li><PixelSprite rows={BOMB} pal={BOMB_PAL} scale={2} /> ระเบิด <b>{POINTS.bomb}</b> อย่ากด!</li>
                 </ul>
-                <button className="px-btn px-btn-pixel" onClick={start}>▶ START</button>
+                <button className="px-btn px-btn-pixel" onClick={start}><PixelIcon name="PLAY" />START</button>
               </>
             ) : (
               <>

@@ -143,7 +143,7 @@ export default function FruitCatch() {
           } else if (it.kind === 'star') {
             g.score += 50;
             g.hearts = Math.min(MAX_HEARTS, g.hearts + 1);
-            g.pops.push({ x: cx, y: b.y - 10, txt: '+50 ♥', life: 0.9, c: '#E0892B' });
+            g.pops.push({ x: cx, y: b.y - 10, txt: '+50', life: 0.9, c: '#E0892B' });
             burst(cx, b.y, ['#FFD45E', '#FFFFFF'], 14);
             sfx.coin();
           } else {
@@ -229,7 +229,17 @@ export default function FruitCatch() {
       if (g.mode === 'ready') {
         panel(ctx, 190, 130, 420, 170, th.panel, th.panelLine);
         text(ctx, 'FRUIT CATCH', W / 2, 168, { size: 20, align: 'center', color: '#FF8FB1', shadow: th.panelInk });
-        text(ctx, 'รับผลไม้ 🍎  หลบอุกกาบาต ☄️', W / 2, 212, { size: 18, align: 'center', font: THAI_FONT, color: th.panelInk });
+        {
+          // "รับผลไม้ [apple]  หลบอุกกาบาต [meteor]" drawn with pixel sprites
+          ctx.font = `18px ${THAI_FONT}`;
+          const a = 'รับผลไม้', b = 'หลบอุกกาบาต';
+          const wa = ctx.measureText(a).width, wb = ctx.measureText(b).width;
+          let x = W / 2 - (wa + 6 + 24 + 22 + wb + 6 + 30) / 2;
+          text(ctx, a, x, 212, { size: 18, font: THAI_FONT, color: th.panelInk }); x += wa + 6;
+          drawSprite(ctx, APPLE, FRUIT_PAL, x, 200, 3); x += 24 + 22;
+          text(ctx, b, x, 212, { size: 18, font: THAI_FONT, color: th.panelInk }); x += wb + 6;
+          drawSprite(ctx, METEOR, METEOR_PAL, x, 197, 3);
+        }
         text(ctx, 'กด SPACE หรือแตะจอเพื่อเริ่ม', W / 2, 256, { size: 18, align: 'center', font: THAI_FONT, color: th.panelInk });
       } else if (g.mode === 'over') {
         panel(ctx, 200, 130, 400, 170, th.panel, th.panelLine);

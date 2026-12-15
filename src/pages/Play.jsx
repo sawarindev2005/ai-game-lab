@@ -2,6 +2,8 @@ import { Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { findGame, GAMES } from '../games/registry.js';
 import MuteButton from '../components/MuteButton.jsx';
+import PixelDino from '../components/PixelDino.jsx';
+import PixelIcon from '../components/PixelIcon.jsx';
 
 export default function Play() {
   const { id } = useParams();
@@ -9,7 +11,8 @@ export default function Play() {
   if (!game) {
     return (
       <section className="section page center">
-        <h1 className="page-title">ไม่เจอเกมนี้ 😢</h1>
+        <div className="lost-dino"><PixelDino scale={6} walking={false} /></div>
+        <h1 className="page-title">ไม่เจอเกมนี้</h1>
         <Link to="/games" className="px-btn">← กลับไปเลือกเกม</Link>
       </section>
     );
@@ -30,7 +33,7 @@ export default function Play() {
           <Game key={game.id} />
         </Suspense>
       </div>
-      <p className="controls">🕹️ {game.controls}</p>
+      <p className="controls"><PixelIcon name="JOYSTICK" /><b>วิธีเล่น:</b> {game.controls}</p>
     </section>
   );
 }
