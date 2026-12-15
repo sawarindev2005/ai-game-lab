@@ -3,6 +3,7 @@ import PixelSprite from '../components/PixelSprite.jsx';
 import PixelDino from '../components/PixelDino.jsx';
 import { TROPHY, TROPHY_PAL } from '../lib/sprites.js';
 import { sfx } from '../lib/sound.js';
+import { useTokens } from '../lib/theme.js';
 
 export const FORM_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLScpU1tlkQ-fU12VJbvEaPDOea4BMxFDYx29DYJxV3-7eJp1hA/viewform';
@@ -15,6 +16,7 @@ const CHECKS = [
 ];
 
 export default function Submit() {
+  const tk = useTokens();
   const [done, setDone] = useState(() => CHECKS.map(() => false));
   const [embed, setEmbed] = useState(false);
   const count = done.filter(Boolean).length;
@@ -32,7 +34,7 @@ export default function Submit() {
       <div className="submit">
         <div className="submit-hero">
           <div className={`trophy-dino ${all ? 'party' : ''}`}>
-            <PixelSprite rows={TROPHY} pal={TROPHY_PAL} scale={7} className="trophy" />
+            <PixelSprite rows={TROPHY} pal={{ ...TROPHY_PAL, D: tk.ink }} scale={7} className="trophy" />
             <PixelDino scale={7} jumping={all} />
           </div>
           {all && <p className="yay">เยี่ยมมาก! พร้อมส่งแล้ว ✨</p>}

@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { findGame } from '../games/registry.js';
+import { findGame, GAMES } from '../games/registry.js';
 import MuteButton from '../components/MuteButton.jsx';
 
 export default function Play() {
@@ -25,7 +25,7 @@ export default function Play() {
         </div>
         <MuteButton />
       </div>
-      <div className="game-screen" style={{ '--accent': game.color }}>
+      <div className={`game-screen frame-${GAMES.indexOf(game) % 2 + 1}`}>
         <Suspense fallback={<p className="center" style={{ color: '#fff', padding: 40 }}>กำลังโหลดเกม…</p>}>
           <Game key={game.id} />
         </Suspense>

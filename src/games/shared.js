@@ -37,11 +37,11 @@ export function text(ctx, str, x, y, { size = 14, color = INK, align = 'left', f
 }
 
 // A pixel panel with notched corners
-export function panel(ctx, x, y, w, h, fill = '#FFFBF2') {
+export function panel(ctx, x, y, w, h, fill = '#FFFBF2', line = INK) {
   const p = 4;
   ctx.fillStyle = 'rgba(42,27,77,0.25)';
   ctx.fillRect(x + p, y + h + p, w - p * 2, p * 2);
-  ctx.fillStyle = INK;
+  ctx.fillStyle = line;
   ctx.fillRect(x + p, y, w - p * 2, h + p * 2);
   ctx.fillRect(x, y + p, w, h);
   ctx.fillStyle = fill;
@@ -72,3 +72,52 @@ export function drawHills(ctx, hs, cw, offset, groundY, color, W) {
 export const loadBest = (key) => Number(localStorage.getItem(key)) || 0;
 export const saveBest = (key, v) => localStorage.setItem(key, String(v));
 export const pad5 = (n) => String(Math.floor(n)).padStart(5, '0');
+
+// ── Game colours for dark (A · Sunset Purple) and light (B · Sunny Meadow) mode ──
+// Each game calls gameTheme() every frame, so switching mode recolours the game at once.
+const GAME_THEMES = {
+  dark: {
+    sky: [[0, '#2A1B4D'], [0.55, '#7C4BA8'], [1, '#FF9FB8']],
+    stars: '#FFF4C2',
+    sun: { Y: '#FFE27A', O: '#FFB35E', P: '#FF8FB1' },
+    cloud: { W: '#E9DCF5', S: '#B9A6E0' },
+    far: '#6A4FB0', near: '#3F7E6A',
+    sand: '#4B3A78', sandLine: '#B79CFF', pebble: '#6A55A0',
+    grass: '#5FCB5F', grassSh: '#3F9E4A', dirt: '#8E5A35', grassLine: '#1A1033',
+    hud: '#FFF4E0', ink: '#2A1B4D', dino: 'green',
+    meteor: { D: '#140A2A', S: '#A898D8', M: '#6E5DA3', O: '#FF7A45', Y: '#FFD45E' },
+    panel: '#FFFBF2', panelLine: '#2A1B4D', panelInk: '#2A1B4D', shadow: 'rgba(0,0,0,0.3)',
+  },
+  light: {
+    sky: [[0, '#4FBFFF'], [0.6, '#A8E0FF'], [1, '#FFF3CC']],
+    stars: null,
+    sun: { Y: '#FFF3A6', O: '#FFD84D', P: '#FFB238' },
+    cloud: { W: '#FFFFFF', S: '#D6ECFA' },
+    far: '#8FD9A8', near: '#4FB86A',
+    sand: '#F6DDB0', sandLine: '#1E3A5F', pebble: '#D9B47E',
+    grass: '#7ED957', grassSh: '#4FAF3B', dirt: '#D39A5B', grassLine: '#1E3A5F',
+    hud: '#1E3A5F', ink: '#1E3A5F', dino: 'orange',
+    meteor: { D: '#2A1B4D', S: '#6E5DA3', M: '#3D2E6B', O: '#FF7A45', Y: '#FFD45E' },
+    panel: '#FFFFFF', panelLine: '#1E3A5F', panelInk: '#1E3A5F', shadow: 'rgba(30,58,95,0.18)',
+  },
+};
+export const gameTheme = () => GAME_THEMES[document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'];
+
+export function skyGradient(ctx, stops, h) {
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  stops.forEach(([at, c]) => g.addColorStop(at, c));
+  return g;
+}
+
+// A few fixed stars for night skies
+export function drawStars(ctx, color, W, maxY, t) {
+  if (!color) return;
+  ctx.fillStyle = color;
+  for (let i = 0; i < 26; i++) {
+    if ((Math.floor(t * 2) + i) % 7 === 0) continue; // twinkle
+    const x = (i * 197) % W;
+    const y = 8 + ((i * 89) % maxY);
+    const s = i % 5 === 0 ? 4 : 2;
+    ctx.fillRect(x, y, s, s);
+  }
+}

@@ -51,6 +51,7 @@ export const DINO_PALETTES = {
   blue: { D: INK, G: '#7FD8FF', B: '#E8F8FF', W: '#FFFFFF', K: INK, P: '#B79CFF' },
   yellow: { D: INK, G: '#FFD45E', B: '#FFF7DA', W: '#FFFFFF', K: INK, P: '#FF8FB1' },
   purple: { D: INK, G: '#B79CFF', B: '#F1EAFF', W: '#FFFFFF', K: INK, P: '#7FD8FF' },
+  orange: { D: INK, G: '#FF9F43', B: '#FFF1D6', W: '#FFFFFF', K: INK, P: '#FF6F91' },
 };
 
 // eyes closed: eye white + pupil take the body colour
@@ -313,6 +314,39 @@ export const SUN_PAL = { Y: '#FFE27A', O: '#FFB35E', P: '#FF8FB1' };
 
 export const spriteW = (rows) => rows[0].length;
 export const spriteH = (rows) => rows.length;
+
+// ── for "ไดโนโผล่จากไข่" ──
+// Just the dino's head and shoulders (the top of the walking dino), for popping out of an egg
+export const DINO_HEAD = DINO.walk1.slice(0, 11).map((r) => r.slice(4));
+
+// Bottom half of a cracked egg, with a zig-zag top edge
+export const EGG_SHELL = pad([
+  'DD.DD.DD.DD.DD.D',
+  'DYDYYDYYDYYDYYDD',
+  'DYYYYYYYYYYYYYYD',
+  'DYYWYYYYYYYYOYYD',
+  'DYYYYYYYYYYYYYYD',
+  'DYYYYYOYYYYYYYYD',
+  '.DYYYYYYYYYYYYD.',
+  '..DYYYYYYYYYYD..',
+  '...DDDDDDDDDD...',
+]);
+export const EGG_SHELL_PAL = { D: INK, Y: '#FFF4D6', W: '#FFFFFF', O: '#FFB347' };
+
+export const BOMB = pad([
+  '.......OY..',
+  '......DO...',
+  '.....DD....',
+  '...DDDDDD..',
+  '..DKKKKKKD.',
+  '.DKKWKKKKKD',
+  '.DKWKKKKKKD',
+  '.DKKKKKKKKD',
+  '.DKKKKKKKKD',
+  '..DKKKKKKD.',
+  '...DDDDDD..',
+]);
+export const BOMB_PAL = { D: '#1A1033', K: '#3D2E6B', W: '#FFFFFF', O: '#FF7A45', Y: '#FFD45E' };
 
 // Draw a sprite onto a canvas: (x, y) is the top-left corner, s = pixel size
 export function drawSprite(ctx, rows, pal, x, y, s = 3, flip = false) {

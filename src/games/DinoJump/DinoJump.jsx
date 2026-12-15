@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
 import {
   DINO, DINO_PALETTES, CACTUS, CACTUS_PAL, ROCK, ROCK_PAL, BIRD, BIRD_PAL,
-  EGG, EGG_PAL, CLOUD, CLOUD_PAL, sunRows, SUN_PAL, drawSprite, blinkPalette,
+  EGG, EGG_PAL, CLOUD, sunRows, drawSprite, blinkPalette,
 } from '../../lib/sprites.js';
 import { sfx } from '../../lib/sound.js';
 import {
   setupCanvas, text, panel, makeHills, drawHills, rand, overlap,
-  loadBest, saveBest, pad5, THAI_FONT, INK,
+  loadBest, saveBest, pad5, THAI_FONT, gameTheme, skyGradient, drawStars,
 } from '../shared.js';
 
 // ── game settings (ลองเปลี่ยนตัวเลขดูได้!) ──
@@ -153,27 +153,27 @@ export default function DinoJump() {
     };
 
     const draw = () => {
+      const th = gameTheme(); // dark or light colours
+
       // sky
-      const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
-      sky.addColorStop(0, '#CFEFFF');
-      sky.addColorStop(1, '#FFE6F0');
-      ctx.fillStyle = sky;
+      ctx.fillStyle = skyGradient(ctx, th.sky, GROUND);
       ctx.fillRect(0, 0, W, H);
-      drawSprite(ctx, SUN, SUN_PAL, 600, 26, 3);
+      drawStars(ctx, th.stars, W, 150, g.anim);
+      drawSprite(ctx, SUN, th.sun, 600, 26, 3);
 
       for (const c of clouds) {
         const cx = ((c.x - g.scroll * 0.08 * (c.s / 4)) % (W + 120) + W + 120) % (W + 120) - 80;
-        drawSprite(ctx, CLOUD, CLOUD_PAL, cx, c.y, c.s);
+        drawSprite(ctx, CLOUD, th.cloud, cx, c.y, c.s);
       }
-      drawHills(ctx, farHills, 16, g.scroll * 0.15, GROUND, '#D8C6F6', W);
-      drawHills(ctx, nearHills, 12, g.scroll * 0.35, GROUND, '#B5E6C4', W);
+      drawHills(ctx, farHills, 16, g.scroll * 0.15, GROUND, th.far, W);
+      drawHills(ctx, nearHills, 12, g.scroll * 0.35, GROUND, th.near, W);
 
       // ground
-      ctx.fillStyle = '#F6DDB0';
+      ctx.fillStyle = th.sand;
       ctx.fillRect(0, GROUND, W, H - GROUND);
-      ctx.fillStyle = INK;
+      ctx.fillStyle = th.sandLine;
       ctx.fillRect(0, GROUND, W, 3);
-      ctx.fillStyle = '#D9B47E';
+      ctx.fillStyle = th.pebble;
       for (let i = 0; i < 24; i++) {
         const px = ((i * 71 - g.scroll) % W + W) % W;
         ctx.fillRect(px, GROUND + 10 + ((i * 13) % 28), (i % 3) * 3 + 6, 3);
@@ -196,30 +196,31 @@ export default function DinoJump() {
       }
 
       // dino
-      const pal = g.blink > 0 ? blinkPalette(DINO_PALETTES.green) : DINO_PALETTES.green;
+      const dinoPal = { ...DINO_PALETTES[th.dino], D: th.ink, K: th.ink };
+      const pal = g.blink > 0 && g.mode !== 'over' ? blinkPalette(dinoPal) : dinoPal;
       let rows = Math.floor(g.anim * 10) % 2 ? DINO.walk2 : DINO.walk1;
       if (g.mode === 'ready') rows = DINO.walk1;
       if (g.y > 0) rows = DINO.jump;
       if (g.mode === 'over') rows = DINO.hurt;
-      ctx.fillStyle = 'rgba(42,27,77,0.18)';
+      ctx.fillStyle = th.shadow;
       const shadowW = Math.max(20, DW - 20 - g.y * 0.15);
       ctx.fillRect(DX + (DW - shadowW) / 2, GROUND + 4, shadowW, 5);
-      drawSprite(ctx, rows, g.mode === 'over' ? DINO_PALETTES.green : pal, DX, GROUND - g.y - DH, S);
+      drawSprite(ctx, rows, pal, DX, GROUND - g.y - DH, S);
 
       for (const p of g.pops) text(ctx, p.txt, p.x, p.y, { size: 12, color: '#E0892B', shadow: '#fff' });
 
       // HUD
-      text(ctx, `HI ${pad5(Math.max(best, g.score))}  ${pad5(g.score)}`, W - 16, 24, { size: 14, align: 'right' });
+      text(ctx, `HI ${pad5(Math.max(best, g.score))}  ${pad5(g.score)}`, W - 16, 24, { size: 14, align: 'right', color: th.hud });
 
       if (g.mode === 'ready') {
-        panel(ctx, 220, 70, 360, 110);
-        text(ctx, 'DINO JUMP', W / 2, 104, { size: 20, align: 'center', color: '#3FAE6A', shadow: INK });
-        text(ctx, 'กด SPACE หรือแตะจอเพื่อเริ่ม', W / 2, 148, { size: 18, align: 'center', font: THAI_FONT });
+        panel(ctx, 220, 70, 360, 110, th.panel, th.panelLine);
+        text(ctx, 'DINO JUMP', W / 2, 104, { size: 20, align: 'center', color: '#3FAE6A', shadow: th.panelInk });
+        text(ctx, 'กด SPACE หรือแตะจอเพื่อเริ่ม', W / 2, 148, { size: 18, align: 'center', font: THAI_FONT, color: th.panelInk });
       } else if (g.mode === 'over') {
-        panel(ctx, 210, 62, 380, 132);
-        text(ctx, 'GAME OVER', W / 2, 94, { size: 20, align: 'center', color: '#FF5D6C', shadow: INK });
-        text(ctx, g.newBest ? `NEW BEST! ${pad5(g.score)}` : `SCORE ${pad5(g.score)}`, W / 2, 128, { size: 12, align: 'center' });
-        text(ctx, 'แตะจอ / SPACE เพื่อเล่นอีกครั้ง', W / 2, 162, { size: 17, align: 'center', font: THAI_FONT });
+        panel(ctx, 210, 62, 380, 132, th.panel, th.panelLine);
+        text(ctx, 'GAME OVER', W / 2, 94, { size: 20, align: 'center', color: '#FF5D6C', shadow: th.panelInk });
+        text(ctx, g.newBest ? `NEW BEST! ${pad5(g.score)}` : `SCORE ${pad5(g.score)}`, W / 2, 128, { size: 12, align: 'center', color: th.panelInk });
+        text(ctx, 'แตะจอ / SPACE เพื่อเล่นอีกครั้ง', W / 2, 162, { size: 17, align: 'center', font: THAI_FONT, color: th.panelInk });
       }
     };
 

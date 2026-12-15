@@ -27,7 +27,8 @@ npm run build
 ## ➕ เพิ่มเกมใหม่ (2 ขั้น)
 
 1. สร้างโฟลเดอร์ใหม่ใน `src/games/` เช่น `src/games/MyGame/MyGame.jsx`
-   ดูตัวอย่างได้จาก `src/games/DinoJump/DinoJump.jsx` (เกมคือ `<canvas>` + `useEffect` ที่วน loop วาดภาพ)
+   ตัวอย่างที่อ่านง่ายสุด: `src/games/DinoMemory/` (เกมจากปุ่ม HTML ธรรมดา + ไฟล์ .css)
+   ตัวอย่างเกมแบบวาดบน `<canvas>`: `src/games/DinoJump/DinoJump.jsx`
 2. เปิด `src/games/registry.js` แล้วเพิ่มอีก 1 ก้อนในลิสต์ `GAMES`:
 
 ```js
@@ -44,8 +45,12 @@ import MyGame from './MyGame/MyGame.jsx';
   color: '#FFD45E',         // สีพื้นหลังรูปการ์ด
   thumb: { rows: DINO.walk1, pal: DINO_PALETTES.yellow }, // รูปบนการ์ด (sprite จาก src/lib/sprites.js)
   component: MyGame,
+  // hidden: true,          // ใส่บรรทัดนี้ = ซ่อนจากเมนู (ยังเปิดผ่านลิงก์ได้)
 },
 ```
+
+ตอนนี้เมนูมี **ไดโนจับคู่การ์ด** และ **ไดโนโผล่จากไข่**
+ส่วน Dino Jump กับ Fruit Catch ซ่อนไว้ (`hidden: true`) ลบบรรทัดนั้นใน `registry.js` ก็กลับมาในเมนู
 
 > อยากเอาเกม .html ของน้องมาโชว์: วางไฟล์ไว้ใน `public/student-games/ชื่อเกม.html`
 > แล้วทำ component เล็กๆ ที่แสดง `<iframe src="./student-games/ชื่อเกม.html" />` ได้เลย
@@ -60,4 +65,11 @@ import MyGame from './MyGame/MyGame.jsx';
 | `src/games/registry.js` | รายการเกมทั้งหมด |
 | `src/lib/sprites.js` | ภาพ pixel ทั้งหมด (ตัวอักษร 1 ตัว = 1 pixel) |
 | `src/lib/sound.js` | เสียงเอฟเฟกต์ |
-| `src/styles/global.css` | สีและสไตล์ทั้งเว็บ (สีหลักอยู่บนสุดใน `:root`) |
+| `src/styles/global.css` | สีและสไตล์ทั้งเว็บ: ชุดสี **มืด** (`data-theme='dark'`) และ **สว่าง** (`data-theme='light'`) อยู่บนสุดของไฟล์ |
+| `src/lib/theme.js` | ปุ่มสลับ มืด/สว่าง (เปิดครั้งแรก = มืด, จำโหมดที่เลือกไว้) และสีไดโน/ภูเขา/พระอาทิตย์ของแต่ละโหมด |
+| `src/games/shared.js` | สีในเกมของแต่ละโหมด (`GAME_THEMES`) |
+
+## 🌙 / ☀️ โหมดมืด–สว่าง
+
+ปุ่มมุมขวาบนสลับระหว่าง **มืด** (Sunset Purple) และ **สว่าง** (Sunny Meadow) ทั้งเว็บและในเกม
+อยากปรับสีโหมดไหน แก้ที่ `global.css` (หน้าเว็บ), `theme.js` (ภาพ pixel) และ `games/shared.js` (ในเกม)

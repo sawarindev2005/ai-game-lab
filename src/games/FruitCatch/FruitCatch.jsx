@@ -2,12 +2,12 @@ import { useEffect, useRef } from 'react';
 import {
   DINO, DINO_PALETTES, APPLE, BANANA, GRAPE, FRUIT_PAL, METEOR, METEOR_PAL,
   STAR, STAR_PAL, HEART, HEART_PAL, HEART_EMPTY_PAL, BASKET, BASKET_PAL,
-  CLOUD, CLOUD_PAL, drawSprite, blinkPalette,
+  CLOUD, drawSprite, blinkPalette,
 } from '../../lib/sprites.js';
 import { sfx } from '../../lib/sound.js';
 import {
   setupCanvas, text, panel, makeHills, drawHills, rand, pick, overlap, toGame,
-  loadBest, saveBest, pad5, THAI_FONT, INK,
+  loadBest, saveBest, pad5, THAI_FONT, gameTheme, skyGradient, drawStars,
 } from '../shared.js';
 
 // ── game settings (ลองเปลี่ยนตัวเลขดูได้!) ──
@@ -175,27 +175,26 @@ export default function FruitCatch() {
       ctx.save();
       if (g.shake > 0) ctx.translate(rand(-5, 5), rand(-5, 5));
 
-      const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
-      sky.addColorStop(0, '#E4D8FF');
-      sky.addColorStop(1, '#FFE3CF');
-      ctx.fillStyle = sky;
+      const th = gameTheme(); // dark or light colours
+      ctx.fillStyle = skyGradient(ctx, th.sky, GROUND);
       ctx.fillRect(-10, -10, W + 20, H + 20);
-      drawSprite(ctx, CLOUD, CLOUD_PAL, 90, 90, 4);
-      drawSprite(ctx, CLOUD, CLOUD_PAL, 560, 150, 3);
-      drawHills(ctx, hills, 16, g.anim * 8, GROUND, '#C9E9B8', W);
+      drawStars(ctx, th.stars, W, 260, g.anim);
+      drawSprite(ctx, CLOUD, th.cloud, 90, 90, 4);
+      drawSprite(ctx, CLOUD, th.cloud, 560, 150, 3);
+      drawHills(ctx, hills, 16, g.anim * 8, GROUND, th.near, W);
 
       // ground
-      ctx.fillStyle = '#6BD66B';
+      ctx.fillStyle = th.grass;
       ctx.fillRect(-10, GROUND, W + 20, 12);
-      ctx.fillStyle = '#3F9E4A';
+      ctx.fillStyle = th.grassSh;
       ctx.fillRect(-10, GROUND + 12, W + 20, 6);
-      ctx.fillStyle = '#A2683F';
+      ctx.fillStyle = th.dirt;
       ctx.fillRect(-10, GROUND + 18, W + 20, H - GROUND);
-      ctx.fillStyle = INK;
+      ctx.fillStyle = th.grassLine;
       ctx.fillRect(-10, GROUND - 3, W + 20, 3);
 
       for (const it of g.items) {
-        drawSprite(ctx, it.rows, it.pal, it.x, it.y, it.s);
+        drawSprite(ctx, it.rows, it.kind === 'meteor' ? th.meteor : it.pal, it.x, it.y, it.s);
         if (it.kind === 'meteor') {
           ctx.fillStyle = 'rgba(255,122,69,0.35)';
           ctx.fillRect(it.x + it.w / 2 - 3, it.y - 30, 6, 26);
@@ -203,14 +202,14 @@ export default function FruitCatch() {
       }
 
       // dino + basket
-      const base = DINO_PALETTES.green;
+      const base = { ...DINO_PALETTES[th.dino], D: th.ink, K: th.ink };
       const pal = g.blink > 0 ? blinkPalette(base) : base;
       let rows = g.moving && Math.floor(g.anim * 10) % 2 ? DINO.walk2 : DINO.walk1;
       if (g.hurt > 0 || g.mode === 'over') rows = DINO.hurt;
       const flash = g.hurt > 0 && Math.floor(g.hurt * 12) % 2 === 0;
       if (!flash) {
         drawSprite(ctx, rows, pal, g.x, GROUND - DH, S, g.facingLeft);
-        drawSprite(ctx, BASKET, BASKET_PAL, g.x + DW / 2 - BW / 2, GROUND - DH - BH + 4, S);
+        drawSprite(ctx, BASKET, { ...BASKET_PAL, D: th.ink }, g.x + DW / 2 - BW / 2, GROUND - DH - BH + 4, S);
       }
 
       for (const p of g.parts) {
@@ -221,22 +220,22 @@ export default function FruitCatch() {
 
       // HUD
       for (let i = 0; i < MAX_HEARTS; i++) drawSprite(ctx, HEART, i < g.hearts ? HEART_PAL : HEART_EMPTY_PAL, 16 + i * 30, 14, 4);
-      text(ctx, `HI ${pad5(Math.max(best, g.score))}  ${pad5(g.score)}`, W - 16, 28, { size: 14, align: 'right' });
+      text(ctx, `HI ${pad5(Math.max(best, g.score))}  ${pad5(g.score)}`, W - 16, 28, { size: 14, align: 'right', color: th.hud });
       const mult = Math.min(5, 1 + Math.floor(g.combo / 5));
       if (g.mode === 'playing' && g.combo >= 3) {
         text(ctx, `COMBO ${g.combo}${mult > 1 ? `  x${mult}` : ''}`, W / 2, 30, { size: 14, align: 'center', color: '#FF5D6C', shadow: '#fff' });
       }
 
       if (g.mode === 'ready') {
-        panel(ctx, 190, 130, 420, 170);
-        text(ctx, 'FRUIT CATCH', W / 2, 168, { size: 20, align: 'center', color: '#FF8FB1', shadow: INK });
-        text(ctx, 'รับผลไม้ 🍎  หลบอุกกาบาต ☄️', W / 2, 212, { size: 18, align: 'center', font: THAI_FONT });
-        text(ctx, 'กด SPACE หรือแตะจอเพื่อเริ่ม', W / 2, 256, { size: 18, align: 'center', font: THAI_FONT });
+        panel(ctx, 190, 130, 420, 170, th.panel, th.panelLine);
+        text(ctx, 'FRUIT CATCH', W / 2, 168, { size: 20, align: 'center', color: '#FF8FB1', shadow: th.panelInk });
+        text(ctx, 'รับผลไม้ 🍎  หลบอุกกาบาต ☄️', W / 2, 212, { size: 18, align: 'center', font: THAI_FONT, color: th.panelInk });
+        text(ctx, 'กด SPACE หรือแตะจอเพื่อเริ่ม', W / 2, 256, { size: 18, align: 'center', font: THAI_FONT, color: th.panelInk });
       } else if (g.mode === 'over') {
-        panel(ctx, 200, 130, 400, 170);
-        text(ctx, 'GAME OVER', W / 2, 166, { size: 20, align: 'center', color: '#FF5D6C', shadow: INK });
-        text(ctx, g.newBest ? `NEW BEST! ${pad5(g.score)}` : `SCORE ${pad5(g.score)}`, W / 2, 208, { size: 13, align: 'center' });
-        text(ctx, 'แตะจอ / SPACE เพื่อเล่นอีกครั้ง', W / 2, 254, { size: 18, align: 'center', font: THAI_FONT });
+        panel(ctx, 200, 130, 400, 170, th.panel, th.panelLine);
+        text(ctx, 'GAME OVER', W / 2, 166, { size: 20, align: 'center', color: '#FF5D6C', shadow: th.panelInk });
+        text(ctx, g.newBest ? `NEW BEST! ${pad5(g.score)}` : `SCORE ${pad5(g.score)}`, W / 2, 208, { size: 13, align: 'center', color: th.panelInk });
+        text(ctx, 'แตะจอ / SPACE เพื่อเล่นอีกครั้ง', W / 2, 254, { size: 18, align: 'center', font: THAI_FONT, color: th.panelInk });
       }
       ctx.restore();
     };
