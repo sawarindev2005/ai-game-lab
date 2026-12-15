@@ -6,7 +6,10 @@ import DinoJump from './DinoJump/DinoJump.jsx';
 import FruitCatch from './FruitCatch/FruitCatch.jsx';
 import WormRush from './WormRush/WormRush.jsx';
 import RoadSmash from './RoadSmash/RoadSmash.jsx';
-import { DINO, DINO_PALETTES, APPLE, FRUIT_PAL, WORM, WORM_PAL, TRUCK, TRUCK_PAL } from '../lib/sprites.js';
+import { lazy } from 'react';
+// เกม 3 มิติไฟล์ใหญ่ (มี three.js) → โหลดเฉพาะตอนกดเล่น
+const BlockLand = lazy(() => import('./BlockLand/BlockLand.jsx'));
+import { DINO, DINO_PALETTES, APPLE, FRUIT_PAL, WORM, WORM_PAL, TRUCK, TRUCK_PAL, GRASS_BLOCK, GRASS_BLOCK_PAL } from '../lib/sprites.js';
 
 export const GAMES = [
   {
@@ -56,6 +59,18 @@ export const GAMES = [
     color: '#FFB35E',
     thumb: { rows: TRUCK, pal: TRUCK_PAL },
     component: RoadSmash,
+  },
+  {
+    id: 'block-land',
+    title: 'Block Land 3D',
+    thai: 'ดินแดนบล็อก 3 มิติ',
+    desc: 'โลกบล็อกสามมิติ! ขุดดิน ตัดไม้ หาแร่ในถ้ำ คราฟต์เครื่องมือ สร้างบ้าน ปลูกข้าว เลี้ยงไก่ ระวังวุ้นม่วงตอนกลางคืน มีโหมดเอาชีวิตรอดและสร้างสรรค์ เซฟโลกไว้เล่นต่อได้',
+    level: 3,
+    levelText: 'ท้าทาย',
+    controls: 'คลิกที่จอเพื่อเริ่ม · WASD = เดิน · เมาส์ = มอง · Space = กระโดด · Shift = วิ่ง · คลิกซ้ายค้าง = ขุด/ตี · คลิกขวา = วาง/ใช้/กิน · E = กระเป๋า+คราฟต์ · Esc = หยุด',
+    color: '#9FD4FF',
+    thumb: { rows: GRASS_BLOCK, pal: GRASS_BLOCK_PAL },
+    component: BlockLand,
   },
 ];
 

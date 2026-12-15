@@ -264,6 +264,20 @@ export const TRUCK = pad([
 ]);
 export const TRUCK_PAL = { D: INK, R: '#FF5D6C', B: '#7FD8FF', W: '#FFFFFF', Y: '#FFD45E', S: '#C9C9D9', K: '#3D2E6B', G: '#C9C9D9' };
 
+export const GRASS_BLOCK = pad([
+  'KKKKKKKKKK',
+  'KGGGGGGGGK',
+  'KGgGGGgGGK',
+  'KgBgBBgBgK',
+  'KBBBbBBBBK',
+  'KBbBBBBbBK',
+  'KBBBBbBBBK',
+  'KBBbBBBBbK',
+  'KBBBBBbBBK',
+  'KKKKKKKKKK',
+]);
+export const GRASS_BLOCK_PAL = { K: INK, G: '#6BD66B', g: '#3FAE6A', B: '#B8804F', b: '#8A5634' };
+
 export const TROPHY = pad([
   'DDDDDDDDDDDD',
   'DYYYYYYYYWYD',
