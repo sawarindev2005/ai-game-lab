@@ -1,0 +1,79 @@
+/* ───────── ไดโนจับคู่การ์ด ───────── */
+.memory {
+  position: relative;
+  background: var(--section-alt);
+  color: var(--text);
+  padding: 18px;
+  min-height: 420px;
+}
+
+/* หน้าเลือกระดับ */
+.mem-start { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 30px 10px; }
+.mem-start h2 { font-size: 30px; margin: 6px 0 0; }
+.mem-start p { margin: 0 0 10px; font-size: 18px; color: var(--muted); }
+.mem-levels { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.mem-levels .px-btn { flex-direction: column; gap: 0; min-width: 160px; }
+.mem-levels small { font-size: 13px; font-weight: 500; }
+
+/* แถบบอกคะแนน */
+.mem-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-bottom: 16px; font-size: 17px; }
+.mem-hud b { font-family: var(--font-pixel); font-size: 14px; }
+.mem-hud-btns { margin-left: auto; display: flex; gap: 4px; }
+
+/* กระดานการ์ด */
+.mem-grid { display: grid; gap: 14px; margin: 0 auto; }
+.mem-card {
+  aspect-ratio: 1;
+  min-width: 60px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  perspective: 700px;
+}
+.mem-card:focus-visible { outline: 3px dashed var(--focus); outline-offset: 4px; }
+.mem-inner { position: relative; display: block; width: 100%; height: 100%; transition: transform 0.35s; transform-style: preserve-3d; }
+.mem-card.open .mem-inner { transform: rotateY(180deg); }
+.mem-card:hover:not(.open) .mem-inner { transform: translateY(-4px); }
+
+.mem-face {
+  position: absolute;
+  inset: 4px;
+  display: grid;
+  place-items: center;
+  backface-visibility: hidden;
+  box-shadow: 0 -4px 0 0 var(--outline), 0 4px 0 0 var(--outline), -4px 0 0 0 var(--outline), 4px 0 0 0 var(--outline), 0 10px 0 0 var(--shadow);
+}
+/* หลังการ์ด: ลายตาราง + ? */
+.mem-back {
+  background-color: var(--btn2);
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.22) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.22) 75%),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.22) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.22) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+  color: var(--btn-ink);
+  font-family: var(--font-pixel);
+  font-size: clamp(18px, 4vw, 34px);
+}
+/* หน้าการ์ด: รูป pixel */
+.mem-front { background: var(--card); transform: rotateY(180deg); }
+.mem-front svg { width: 62%; height: auto; }
+.mem-card.done .mem-front { background: var(--thumb-1); animation: mem-shine 0.5s steps(3); }
+@keyframes mem-shine { 50% { filter: brightness(1.5); } }
+
+/* หน้าชนะ */
+.mem-win { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 6, 24, 0.55); padding: 16px; }
+.mem-win-box { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 26px 30px; }
+.mem-win-box h2 { margin: 8px 0 0; font-size: 26px; }
+.mem-win-box p { margin: 0; font-size: 18px; }
+.mem-win-box b { font-family: var(--font-pixel); font-size: 15px; }
+.mem-new-best { font-weight: 600; font-size: 20px !important; color: var(--caret); margin: 6px 0 10px !important; }
+.mem-win-box .mem-levels { margin-top: 12px; }
+
+@media (max-width: 640px) {
+  .memory { padding: 12px; }
+  .mem-grid { gap: 8px; }
+  .mem-hud { font-size: 15px; gap: 6px 14px; }
+  .mem-hud-btns { margin-left: 0; }
+}

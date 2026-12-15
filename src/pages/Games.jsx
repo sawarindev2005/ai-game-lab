@@ -29,7 +29,7 @@ export default function Games() {
       </div>
 
       <div className="game-grid">
-        {GAMES.map((g) => (
+        {GAMES.filter((g) => !g.hidden).map((g) => (
           <Link key={g.id} to={`/games/${g.id}`} className="px-card game-card" onClick={() => sfx.click()}>
             <div className="game-thumb">
               <PixelSprite rows={g.thumb.rows} pal={g.thumb.pal === 'theme-dino' ? { ...DINO_PALETTES[tk.dino], D: tk.ink, K: tk.ink } : g.thumb.pal} scale={g.thumb.rows[0].length > 12 ? 6 : 10} className="float" />
