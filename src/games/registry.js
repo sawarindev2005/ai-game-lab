@@ -4,7 +4,8 @@
 // ─────────────────────────────────────────────────────────────
 import DinoJump from './DinoJump/DinoJump.jsx';
 import FruitCatch from './FruitCatch/FruitCatch.jsx';
-import { DINO, DINO_PALETTES, APPLE, FRUIT_PAL } from '../lib/sprites.js';
+import WormRush from './WormRush/WormRush.jsx';
+import { DINO, DINO_PALETTES, APPLE, FRUIT_PAL, WORM, WORM_PAL } from '../lib/sprites.js';
 
 export const GAMES = [
   {
@@ -30,6 +31,18 @@ export const GAMES = [
     color: '#FF8FB1',
     thumb: { rows: APPLE, pal: FRUIT_PAL },
     component: FruitCatch,
+  },
+  {
+    id: 'worm-rush',
+    title: 'Worm Rush',
+    thai: 'หนอนหิวโหย',
+    desc: 'บังคับหนอนด้วยเมาส์ กินอาหารให้ตัวยาวที่สุด ล่อให้หนอนตัวอื่นชนตัวเรา แต่อย่าเอาหัวไปชนใครเด็ดขาด!',
+    level: 3,
+    levelText: 'ท้าทาย',
+    controls: 'ขยับเมาส์ / ลากนิ้ว = เลี้ยว · กดค้าง / Space = พุ่ง (ตัวจะสั้นลง) · ← → ก็เลี้ยวได้',
+    color: '#C9E9B8',
+    thumb: { rows: WORM, pal: WORM_PAL },
+    component: WormRush,
   },
 ];
 

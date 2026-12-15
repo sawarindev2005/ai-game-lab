@@ -216,6 +216,19 @@ export const BASKET = pad([
 ]);
 export const BASKET_PAL = { D: INK, O: '#E8A15A', B: '#B86B32' };
 
+export const WORM = pad([
+  '..........DDDD..',
+  '.........DGGGGD.',
+  '........DGWKGWKD',
+  '........DGGGGGGD',
+  '..DDD...DGGPPGD.',
+  '.DGSGD.DGSGGDD..',
+  'DGGGSGDGGGSD....',
+  'DGD.DGSGGDD.....',
+  '.D...DDDD.......',
+]);
+export const WORM_PAL = { D: INK, G: '#6BD66B', S: '#3FAE6A', W: '#FFFFFF', K: INK, P: '#FF8FB1' };
+
 export const TROPHY = pad([
   'DDDDDDDDDDDD',
   'DYYYYYYYYWYD',
