@@ -229,6 +229,41 @@ export const WORM = pad([
 ]);
 export const WORM_PAL = { D: INK, G: '#6BD66B', S: '#3FAE6A', W: '#FFFFFF', K: INK, P: '#FF8FB1' };
 
+// Zombie facing left (walks toward the car)
+const ZOMBIE_TOP = [
+  '....DDDD..',
+  '...DGGGGD.',
+  '...DRGRGD.',
+  '...DGGGGD.',
+  '...DGKKGD.',
+  '....DGGD..',
+  'DDDDDTTTD.',
+  'GGGGTTTTD.',
+  'DDDDTTTTD.',
+  '....DTTTD.',
+  '....DPPPD.',
+];
+export const ZOMBIE = {
+  walk1: pad([...ZOMBIE_TOP, '....DPDPD.', '....DPDPD.', '....DD.DD.']),
+  walk2: pad([...ZOMBIE_TOP, '...DPD.DPD', '...DPD.DPD', '...DD...DD']),
+};
+export const ZOMBIE_PAL = { D: INK, G: '#8CC97A', R: '#FF5D6C', K: '#3D2E6B', T: '#7FA3C9', P: '#6E5DA3' };
+
+export const TRUCK = pad([
+  '...........DDDDDD...',
+  '..........DBBBBBRD..',
+  '..........DBBBBBRD..',
+  'DDDDDDDDDDDRRRRRRRDD',
+  'DRRRRRRRRRRRRRRRRRYS',
+  'DRWWWRRRRRRRRRRRRRDS',
+  'DRRRRRRRRRRRRRRRRRDS',
+  'DDDKKKDDDDDDDKKKDDD.',
+  '..DKGGKD...DKGGKD...',
+  '..DKGGKD...DKGGKD...',
+  '...DKKD.....DKKD....',
+]);
+export const TRUCK_PAL = { D: INK, R: '#FF5D6C', B: '#7FD8FF', W: '#FFFFFF', Y: '#FFD45E', S: '#C9C9D9', K: '#3D2E6B', G: '#C9C9D9' };
+
 export const TROPHY = pad([
   'DDDDDDDDDDDD',
   'DYYYYYYYYWYD',

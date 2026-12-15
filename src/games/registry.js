@@ -5,7 +5,8 @@
 import DinoJump from './DinoJump/DinoJump.jsx';
 import FruitCatch from './FruitCatch/FruitCatch.jsx';
 import WormRush from './WormRush/WormRush.jsx';
-import { DINO, DINO_PALETTES, APPLE, FRUIT_PAL, WORM, WORM_PAL } from '../lib/sprites.js';
+import RoadSmash from './RoadSmash/RoadSmash.jsx';
+import { DINO, DINO_PALETTES, APPLE, FRUIT_PAL, WORM, WORM_PAL, TRUCK, TRUCK_PAL } from '../lib/sprites.js';
 
 export const GAMES = [
   {
@@ -43,6 +44,18 @@ export const GAMES = [
     color: '#C9E9B8',
     thumb: { rows: WORM, pal: WORM_PAL },
     component: WormRush,
+  },
+  {
+    id: 'road-smash',
+    title: 'Road Smash',
+    thai: 'ซิ่งชนซอมบี้',
+    desc: 'ขับรถชนซอมบี้เก็บเงิน เอาไปแต่งรถ (เครื่องยนต์ ล้อ ถังน้ำมัน กันชนหนาม ไนตรัส ปืน) แล้วฝ่าไปให้ถึงเส้นชัยทั้ง 4 ด่าน!',
+    level: 4,
+    levelText: 'ยากสุด',
+    controls: '↑ = เร่ง · ↓ = เบรก · ← → = เอียงรถตอนลอย · Space = ไนตรัส (มือถือ/เมาส์ กดปุ่มบนจอได้)',
+    color: '#FFB35E',
+    thumb: { rows: TRUCK, pal: TRUCK_PAL },
+    component: RoadSmash,
   },
 ];
 
