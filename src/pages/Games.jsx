@@ -44,7 +44,22 @@ export default function Games() {
             <Link key={g.id} to={`/games/${g.id}`} className="px-card game-card" style={{ '--accent': c.accent, '--thumb': c.thumb }} onClick={() => sfx.click()}>
               <div className="game-thumb">
                 <span className="game-tag">{g.title}</span>
-                <PixelSprite rows={g.thumb.rows} pal={g.thumb.pal === 'theme-dino' ? { ...DINO_PALETTES[tk.dino], D: tk.ink, K: tk.ink } : g.thumb.pal} scale={g.thumb.rows[0].length > 12 ? 6 : 10} className="float" />
+                {g.isNew && <span className="new-badge">ใหม่!</span>}
+                {/* รูปเล็กๆ ตกแต่งรอบรูปหลัก (thumb.extras ใน registry.js) */}
+                {g.thumb.extras?.map((e, i) => (
+                  <PixelSprite
+                    key={i}
+                    rows={e.rows}
+                    pal={e.pal}
+                    scale={e.scale || 4}
+                    className={`thumb-extra ${e.anim || 'float'}`}
+                    style={{ left: e.x, top: e.y, animationDelay: e.delay, rotate: e.rot }}
+                  />
+                ))}
+                <span className="thumb-main">
+                  <PixelSprite rows={g.thumb.rows} pal={g.thumb.pal === 'theme-dino' ? { ...DINO_PALETTES[tk.dino], D: tk.ink, K: tk.ink } : g.thumb.pal} scale={g.thumb.rows[0].length > 12 ? 6 : 10} className="float" />
+                  {g.thumb.slash && <span className="thumb-slash" />}
+                </span>
               </div>
               <div className="game-info">
                 <h2>{g.thai}</h2>

@@ -320,7 +320,24 @@ main { flex: 1; }
 .game-thumb { position: relative; height: 180px; display: grid; place-items: center; border-bottom: 4px solid var(--ring); background-color: var(--thumb);
   background-image: linear-gradient(var(--thumb-grid) 2px, transparent 2px), linear-gradient(90deg, var(--thumb-grid) 2px, transparent 2px);
   background-size: 24px 24px; }
-.game-thumb > svg { margin-top: 18px; }
+.game-thumb > svg, .thumb-main { margin-top: 18px; }
+.thumb-main { position: relative; display: grid; place-items: center; z-index: 1; }
+/* รูปเล็กๆ ตกแต่งรอบรูปหลัก */
+.thumb-extra { position: absolute; margin: 0 !important; }
+.thumb-extra.spin { animation: coin-spin 1.2s steps(4) infinite; }
+.thumb-extra.wobble { animation: wobble 1.4s steps(2) infinite; }
+.thumb-extra.twinkle { animation: blink 1.2s steps(1) infinite; }
+@keyframes coin-spin { 50% { transform: scaleX(0.25); } }
+/* เส้นฟันพาดรูปหลัก (Fruit Chop) */
+.thumb-slash { position: absolute; left: -20%; top: 48%; width: 140%; height: 7px; background: #FFFFFF; transform: rotate(-28deg);
+  box-shadow: 0 0 0 3px rgba(127, 216, 255, 0.6); animation: slash 2.4s steps(6) infinite; }
+@keyframes slash { 0%, 55% { clip-path: inset(0 100% 0 0); } 75% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
+/* ป้าย "ใหม่!" มุมขวาบน */
+.new-badge { position: absolute; top: 12px; right: 14px; z-index: 2; padding: 3px 10px; font-family: var(--font-body); font-size: 15px; font-weight: 600;
+  color: #FFFFFF; background: #FF5D6C; box-shadow: 0 0 0 3px var(--btn-outline); transform: rotate(6deg); animation: badge-pop 1.6s steps(2) infinite; }
+@keyframes badge-pop { 50% { transform: rotate(6deg) scale(1.12); } }
+/* ชี้การ์ด = รูปขยับเร็วขึ้น */
+.game-card:hover .float, .game-card:hover .thumb-extra { animation-duration: 0.7s; }
 .game-thumb::after { content: ''; position: absolute; bottom: 22px; left: 50%; width: 96px; height: 8px; margin-left: -48px; background: var(--thumb-floor); }
 /* ป้ายชื่อเกมภาษาอังกฤษ (เหมือนฉลากตลับเกม) */
 .game-tag { position: absolute; top: 14px; left: 14px; padding: 7px 9px 6px; font-family: var(--font-pixel); font-size: 11px; line-height: 1;

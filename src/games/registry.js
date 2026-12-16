@@ -3,6 +3,8 @@
 //  อยากเพิ่มเกมใหม่: สร้างโฟลเดอร์ใน src/games/ แล้วเพิ่มอีก 1 ก้อน {…} ในลิสต์นี้
 //  hidden: true = ไม่แสดงในเมนูเกม (แต่ยังเปิดผ่านลิงก์ #/games/<id> ได้)
 //  card = สีการ์ดในหน้าเลือกเกม แยกโหมดมืด/สว่าง (accent = สีขอบ+ป้ายชื่อ, thumb = สีพื้นรูปเกม)
+//  thumb.extras = รูปเล็กๆ ตกแต่งรอบรูปหลัก { rows, pal, scale, x: '15%', y: 60, anim: 'float'|'spin'|'wobble'|'twinkle', delay, rot }
+//  thumb.slash = true → มีเส้นฟันพาดรูปหลัก · isNew: true = ติดป้าย "ใหม่!"
 // ─────────────────────────────────────────────────────────────
 import DinoMemory from './DinoMemory/DinoMemory.jsx';
 import EggPop from './EggPop/EggPop.jsx';
@@ -17,7 +19,7 @@ import Jigsaw from './Jigsaw/Jigsaw.jsx';
 import { lazy } from 'react';
 import {
   DINO, DINO_HEAD, APPLE, FRUIT_PAL, STAR, STAR_PAL, WORM, WORM_PAL, TRUCK, TRUCK_PAL, GRASS_BLOCK, GRASS_BLOCK_PAL,
-  COIN, COIN_PAL, GRAPE, GEM, GEM_PAL,
+  COIN, COIN_PAL, GRAPE, GEM, GEM_PAL, GEM_PALS, BANANA, BOMB, BOMB_PAL, PUZZLE, PUZZLE_PALS,
 } from '../lib/sprites.js';
 // เกม 3 มิติไฟล์ใหญ่ (มี three.js) → โหลดเฉพาะตอนกดเล่น
 const BlockLand = lazy(() => import('./BlockLand/BlockLand.jsx'));
@@ -106,7 +108,16 @@ export const GAMES = [
     levelText: 'ปานกลาง',
     controls: 'Space / ↑ หรือแตะจอ = กระโดด (กดค้าง = สูงขึ้น) · ↓ / S หรือปุ่ม "สไลด์" มุมซ้ายล่าง = สไลด์ (กดลงตอนลอย = ดิ่งลงพื้น)',
     card: { dark: { accent: '#FFB347', thumb: '#3A2C6E' }, light: { accent: '#FFB238', thumb: '#FFF1CC' } },
-    thumb: { rows: COIN[0], pal: COIN_PAL },
+    thumb: {
+      rows: COIN[0], pal: COIN_PAL,
+      extras: [
+        { rows: COIN[0], pal: COIN_PAL, scale: 4, x: '13%', y: 56, anim: 'spin' },
+        { rows: COIN[0], pal: COIN_PAL, scale: 3, x: '79%', y: 62, anim: 'spin', delay: '0.4s' },
+        { rows: COIN[0], pal: COIN_PAL, scale: 3, x: '22%', y: 124, anim: 'spin', delay: '0.8s' },
+        { rows: STAR, pal: STAR_PAL, scale: 2, x: '72%', y: 120, anim: 'twinkle' },
+      ],
+    },
+    isNew: true,
     component: CoinRun,
   },
   {
@@ -118,7 +129,15 @@ export const GAMES = [
     levelText: 'ปานกลาง',
     controls: 'กดค้างแล้วลากเมาส์ / ลากนิ้ว ผ่านผลไม้ = ฟัน · ฟันระเบิด = เสียหัวใจ · ฟันหิน = เสียคะแนน',
     card: { dark: { accent: '#FF8FB1', thumb: '#2F5A3A' }, light: { accent: '#FF8FB1', thumb: '#E6F7D9' } },
-    thumb: { rows: GRAPE, pal: FRUIT_PAL },
+    thumb: {
+      rows: GRAPE, pal: FRUIT_PAL, slash: true,
+      extras: [
+        { rows: APPLE, pal: FRUIT_PAL, scale: 5, x: '12%', y: 58, anim: 'float', delay: '0.3s', rot: '-12deg' },
+        { rows: BANANA, pal: FRUIT_PAL, scale: 5, x: '76%', y: 66, anim: 'float', delay: '0.7s', rot: '18deg' },
+        { rows: BOMB, pal: BOMB_PAL, scale: 3, x: '20%', y: 122, anim: 'wobble' },
+      ],
+    },
+    isNew: true,
     component: FruitChop,
   },
   {
@@ -130,7 +149,17 @@ export const GAMES = [
     levelText: 'ง่าย',
     controls: 'ลากอัญมณีไปทางช่องข้างๆ = สลับ (หรือคลิก/แตะทีละ 2 ช่องที่อยู่ติดกัน) · เฉยนาน 6 วินาทีจะมีใบ้',
     card: { dark: { accent: '#CDB6FF', thumb: '#3A2C6E' }, light: { accent: '#B79CFF', thumb: '#F1EAFF' } },
-    thumb: { rows: GEM, pal: GEM_PAL },
+    thumb: {
+      rows: GEM, pal: GEM_PAL,
+      extras: [
+        { rows: GEM, pal: GEM_PALS.blue, scale: 4, x: '10%', y: 54, anim: 'float', delay: '0.2s' },
+        { rows: GEM, pal: GEM_PALS.green, scale: 4, x: '77%', y: 58, anim: 'float', delay: '0.6s' },
+        { rows: GEM, pal: GEM_PALS.pink, scale: 3, x: '20%', y: 122, anim: 'float', delay: '1s' },
+        { rows: GEM, pal: GEM_PALS.orange, scale: 3, x: '70%', y: 120, anim: 'float', delay: '1.3s' },
+        { rows: STAR, pal: STAR_PAL, scale: 2, x: '62%', y: 36, anim: 'twinkle' },
+      ],
+    },
+    isNew: true,
     component: GemSwap,
   },
   {
@@ -142,7 +171,15 @@ export const GAMES = [
     levelText: 'ง่าย',
     controls: 'ลากชิ้นส่วนไปวางบนกระดาน (วางใกล้ที่ถูกจะดูดเข้าเอง) · กดค้างปุ่ม "ดูภาพ" = ดูภาพเต็ม · ระดับสุดโหด: แตะชิ้น = หมุน 90°',
     card: { dark: { accent: '#7FD8FF', thumb: '#2C4C7A' }, light: { accent: '#4DA8FF', thumb: '#E3F4FF' } },
-    thumb: { rows: DINO.walk1, pal: 'theme-dino' },
+    thumb: {
+      rows: DINO.walk1, pal: 'theme-dino',
+      extras: [
+        { rows: PUZZLE, pal: PUZZLE_PALS.blue, scale: 4, x: '9%', y: 54, anim: 'wobble' },
+        { rows: PUZZLE, pal: PUZZLE_PALS.pink, scale: 4, x: '77%', y: 62, anim: 'float', delay: '0.5s', rot: '15deg' },
+        { rows: PUZZLE, pal: PUZZLE_PALS.yellow, scale: 3, x: '73%', y: 126, anim: 'wobble', delay: '0.4s' },
+      ],
+    },
+    isNew: true,
     component: Jigsaw,
   },
   {
