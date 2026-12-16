@@ -108,9 +108,15 @@ export default function CoinRun() {
       g = {
         mode, time: 0, anim: 0, speed: START_SPEED, dist: 0, coins: 0,
         y: FLOOR_Y, vy: 0, holding: false, down: false, slide: 0,
-        obs: [], coinsList: [], pops: [],
-        toNext: 600, level: 0, msg: 0, overAt: 0, newBest: false, shake: 0,
+        obs: [], coinsList: [], pops: [], parts: [],
+        toNext: 600, level: 0, msg: 0, overAt: 0, newBest: false, shake: 0, dustT: 0, coinBump: 0,
       };
+    };
+    // ฝุ่น / ประกาย (เอฟเฟกต์เล็กๆ)
+    const puff = (x, y, n, colors, sp = 80, up = 40) => {
+      for (let i = 0; i < n; i++) {
+        g.parts.push({ x: x + rand(-6, 6), y: y + rand(-3, 3), vx: rand(-sp, sp * 0.4), vy: -rand(0, up), life: rand(0.25, 0.5), c: colors[i % colors.length], s: rand(3, 7) });
+      }
     };
     newGame('ready');
     const score = () => Math.floor(g.dist / 40) + g.coins * COIN_SCORE;
@@ -128,6 +134,7 @@ export default function CoinRun() {
         g.vy = -JUMP_POWER;
         g.y -= 0.5;
         sfx.jump();
+        puff(PX + HW / 2, GROUND - 4, 6, ['#FFFFFF', '#E9DCF5'], 90, 60);
       }
       g.holding = true;
     };
@@ -199,6 +206,9 @@ export default function CoinRun() {
       g.shake = Math.max(0, g.shake - dt);
       for (const p of g.pops) { p.y -= 50 * dt; p.life -= dt; }
       g.pops = g.pops.filter((p) => p.life > 0);
+      for (const q of g.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 200 * dt; q.life -= dt; }
+      g.parts = g.parts.filter((q) => q.life > 0);
+      g.coinBump = Math.max(0, g.coinBump - dt);
 
       if (g.mode === 'over') {
         if (g.y < FLOOR_Y) { g.vy += GRAVITY * dt; g.y = Math.min(FLOOR_Y, g.y + g.vy * dt); }
@@ -221,8 +231,15 @@ export default function CoinRun() {
       if (g.y > FLOOR_Y) {
         // ลงถึงพื้นตอนยังกดลงค้าง = สไลด์ต่อเลย
         if (g.vy >= DIVE_SPEED - 1 && g.down) { g.slide = SLIDE_TIME; sfx.thud(); }
+        if (g.vy > 300) puff(PX + HW / 2, GROUND - 4, 8, ['#FFFFFF', '#E9DCF5'], 110, 50); // ฝุ่นตอนลงพื้น
         g.y = FLOOR_Y;
         g.vy = 0;
+      }
+      // ฝุ่นใต้เท้าตอนวิ่ง
+      g.dustT -= dt;
+      if (onGround() && g.dustT <= 0) {
+        g.dustT = sliding() ? 0.04 : 0.13;
+        puff(PX + (sliding() ? 12 : HW / 2 - 6), GROUND - 4, sliding() ? 2 : 1, ['#FFFFFF', '#E9DCF5'], 120, 30);
       }
       if (g.slide > 0) {
         g.slide -= dt;
@@ -246,6 +263,8 @@ export default function CoinRun() {
           c.taken = true;
           g.coins++;
           g.pops.push({ x: c.x, y: c.y - 14, life: 0.6, txt: `+${COIN_SCORE}` });
+          puff(c.x, c.y, 7, ['#FFD45E', '#FFFFFF', '#FFF4C2'], 160, 160); // ประกายเหรียญ
+          g.coinBump = 0.2;
           sfx.coin();
         }
       }
@@ -292,6 +311,28 @@ export default function CoinRun() {
       });
       drawHills(ctx, farHills, 16, sc * 0.12, GROUND, th.far, W);
       drawHills(ctx, nearHills, 12, sc * 0.3, GROUND, th.near, W);
+      // แถวต้นสน (เลื่อนเร็วกว่าภูเขา = ดูลึก)
+      ctx.fillStyle = th.grassSh;
+      for (let i = 0; i < 12; i++) {
+        const tx = ((i * 137 - sc * 0.55) % (W + 160) + W + 160) % (W + 160) - 80;
+        const th2 = 40 + ((i * 29) % 4) * 12;
+        ctx.fillRect(tx + 10, GROUND - 12, 8, 12);
+        for (let k = 0; k < 3; k++) {
+          const lw = 28 - k * 8;
+          ctx.fillRect(tx + 14 - lw / 2, GROUND - 12 - (k + 1) * (th2 / 3), lw, th2 / 3 + 2);
+        }
+      }
+
+      // เส้นความเร็ว (โผล่ตอนวิ่งเร็ว)
+      const pctSp = (g.speed - START_SPEED) / (MAX_SPEED - START_SPEED);
+      if (g.mode === 'playing' && pctSp > 0.3) {
+        ctx.fillStyle = `rgba(255,255,255,${0.15 + pctSp * 0.35})`;
+        for (let i = 0; i < 7; i++) {
+          const ly = 50 + ((i * 97) % 270);
+          const lx = W - ((g.anim * g.speed * 1.6 + i * 233) % (W + 200));
+          ctx.fillRect(lx, ly, 40 + (i % 3) * 25, 3);
+        }
+      }
 
       // พื้นหญ้า
       ctx.fillStyle = th.dirt;
@@ -308,10 +349,17 @@ export default function CoinRun() {
       ctx.fillRect(-10, GROUND, W + 20, 3);
 
       // เหรียญ
-      for (const c of g.coinsList) {
+      g.coinsList.forEach((c, i) => {
         const f = Math.floor(g.anim * 8 + c.x * 0.02) % 3;
-        drawSprite(ctx, COIN[f], COIN_PAL, c.x - 5 * COIN_S, c.y - 5 * COIN_S, COIN_S);
-      }
+        const bob = Math.sin(g.anim * 5 + i) * 3;
+        drawSprite(ctx, COIN[f], COIN_PAL, c.x - 5 * COIN_S, c.y - 5 * COIN_S + bob, COIN_S);
+        // ประกายวิบวับ
+        if ((Math.floor(g.anim * 5) + i) % 7 === 0) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(c.x + 6, c.y - 14 + bob, 3, 9);
+          ctx.fillRect(c.x + 3, c.y - 11 + bob, 9, 3);
+        }
+      });
       // สิ่งกีดขวาง
       for (const o of g.obs) {
         if (o.kind === 'pillar') { drawPillar(o, th); continue; }
@@ -349,11 +397,18 @@ export default function CoinRun() {
         ctx.restore();
       }
 
+      for (const q of g.parts) {
+        ctx.globalAlpha = Math.min(1, q.life * 3);
+        ctx.fillStyle = q.c;
+        ctx.fillRect(q.x, q.y, q.s, q.s);
+      }
+      ctx.globalAlpha = 1;
       for (const p of g.pops) text(ctx, p.txt, p.x, p.y, { size: 12, align: 'center', color: '#FFD45E', shadow: th.ink });
       ctx.restore();
 
-      // HUD
-      drawSprite(ctx, COIN[0], COIN_PAL, 14, 12, 2.4);
+      // HUD (เหรียญเด้งตอนเก็บได้)
+      const cb = 2.4 + g.coinBump * 3;
+      drawSprite(ctx, COIN[0], COIN_PAL, 26 - 5 * cb, 24 - 5 * cb, cb);
       text(ctx, `${g.coins}`, 46, 25, { size: 16, color: th.hud });
       text(ctx, `${Math.floor(g.dist / 40)} m`, 14, 54, { size: 12, color: th.hud });
       text(ctx, `HI ${pad5(Math.max(best, score()))}  ${pad5(score())}`, W - 16, 24, { size: 14, align: 'right', color: th.hud });

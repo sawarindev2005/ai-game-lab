@@ -103,7 +103,7 @@ export default function FruitChop() {
     const newGame = (mode) => {
       g = {
         mode, time: 0, anim: 0, score: 0, lives: LIVES, sliced: 0, maxCombo: 0,
-        objs: [], halves: [], parts: [], pops: [],
+        objs: [], halves: [], parts: [], pops: [], splats: [], idleT: 0,
         waveT: 1, queue: [], stroke: { count: 0, last: 0, x: 0, y: 0 },
         shake: 0, flash: 0, overAt: 0, newBest: false,
       };
@@ -131,7 +131,7 @@ export default function FruitChop() {
       else if (kind === 'bomb') { o.img = BOMB_IMG; o.r = 28; }
       else { o.img = ROCK_IMG; o.r = 30; }
       g.objs.push(o);
-      if (kind !== 'rock') beep(220 + Math.random() * 80, 0.08, 'triangle', 0.03, 380);
+      if (kind !== 'rock' && g.mode === 'playing') beep(220 + Math.random() * 80, 0.08, 'triangle', 0.03, 380);
     };
 
     const planWave = () => {
@@ -164,6 +164,11 @@ export default function FruitChop() {
         });
       }
       burst(o.x, o.y, [o.def.juice, o.def.inside, '#FFFFFF'], 14);
+      // รอยน้ำผลไม้กระเด็นติดฉากหลัง (ค่อยๆ จางหาย)
+      const blobs = [];
+      for (let i = 0; i < 9; i++) blobs.push([rand(-34, 34), rand(-26, 26), rand(6, 16)]);
+      g.splats.push({ x: o.x, y: o.y, c: o.def.juice, blobs, life: 2.5 });
+      if (g.splats.length > 14) g.splats.shift();
       g.sliced++;
       const st = g.stroke;
       st.count++;
@@ -251,6 +256,15 @@ export default function FruitChop() {
         h.x += h.vx * dt; h.y += h.vy * dt; h.vy += GRAVITY * dt; h.rot += h.vr * dt; h.life -= dt;
       }
       g.halves = g.halves.filter((h) => h.life > 0 && h.y < H + 80);
+      for (const s of g.splats) s.life -= dt;
+      g.splats = g.splats.filter((s) => s.life > 0);
+      // หน้าเริ่มเกม: โยนผลไม้เล่นๆ เป็นฉากหลัง
+      if (g.mode === 'ready') {
+        g.idleT -= dt;
+        if (g.idleT <= 0) { launch('fruit', pick(FRUITS)); g.idleT = rand(0.5, 1); }
+        for (const o of g.objs) { o.x += o.vx * dt; o.y += o.vy * dt; o.vy += GRAVITY * dt; o.rot += o.vr * dt; }
+        g.objs = g.objs.filter((o) => o.y < H + 60 || o.vy < 0);
+      }
       if (g.mode !== 'playing') { fresh = []; return; }
       g.time += dt;
 
@@ -326,6 +340,14 @@ export default function FruitChop() {
       drawSprite(ctx, CLOUD, th.cloud, 560, 100, 3);
       drawHills(ctx, hills, 16, 0, H, th.far, W);
 
+      // รอยน้ำผลไม้
+      for (const s of g.splats) {
+        ctx.globalAlpha = Math.min(0.55, s.life * 0.4);
+        ctx.fillStyle = s.c;
+        for (const [dx, dy, r] of s.blobs) ctx.fillRect(s.x + dx - r / 2, s.y + dy - r / 2, r, r);
+      }
+      ctx.globalAlpha = 1;
+
       // ซีกผลไม้
       for (const h of g.halves) {
         const { img } = h;
@@ -386,7 +408,19 @@ export default function FruitChop() {
         }
       }
 
-      for (const q of g.pops) text(ctx, q.txt, q.x, q.y, { size: q.size, align: 'center', font: THAI_FONT, color: q.c, shadow: INK });
+      // ประกายที่ปลายใบมีด
+      if (down && trail.length && !bladeBroken && g.mode === 'playing') {
+        const tip = trail[trail.length - 1];
+        const s = 4 + Math.sin(g.anim * 30) * 2;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(tip.x - s * 2, tip.y - 1.5, s * 4, 3);
+        ctx.fillRect(tip.x - 1.5, tip.y - s * 2, 3, s * 4);
+      }
+      // ตัวเลขคะแนน (ตัวใหญ่จะเด้งขยายตอนโผล่)
+      for (const q of g.pops) {
+        const grow = q.size >= 20 ? 1 + Math.max(0, q.life - 0.65) * 2.2 : 1;
+        text(ctx, q.txt, q.x, q.y, { size: q.size * grow, align: 'center', font: THAI_FONT, color: q.c, shadow: INK });
+      }
       ctx.restore();
 
       if (g.flash > 0) {

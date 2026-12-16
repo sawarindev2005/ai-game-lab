@@ -155,7 +155,7 @@ export default function GemSwap() {
     const newGame = (mode) => {
       g = {
         mode, grid: null, phase: 'fall', timer: 0, sel: null, swap: null,
-        moves: MOVES, score: 0, cascade: 0, idle: 0, hint: null,
+        moves: MOVES, score: 0, shown: 0, cascade: 0, idle: 0, hint: null,
         fx: [], parts: [], pops: [], overAt: 0, newBest: false, shake: 0, anim: 0, banner: null,
       };
       do g.grid = makeGrid(); while (!findMove());
@@ -388,6 +388,7 @@ export default function GemSwap() {
     const update = (dt) => {
       g.anim += dt;
       g.shake = Math.max(0, g.shake - dt);
+      g.shown += Math.ceil((g.score - g.shown) * Math.min(1, dt * 8)); // ตัวเลขคะแนนวิ่งขึ้นทีละนิด
       for (const q of g.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 400 * dt; q.life -= dt; }
       g.parts = g.parts.filter((q) => q.life > 0);
       for (const q of g.pops) { q.y -= 40 * dt; q.life -= dt; }
@@ -472,11 +473,12 @@ export default function GemSwap() {
     };
 
     // ── วาด ──
-    const drawTile = (tl, th, bd) => {
+    const drawTile = (tl, th, bd, r, c) => {
       const cx = BX + (tl.x + 0.5) * CELL;
       const cy = BY + (tl.y + 0.5) * CELL;
       let sc = 1;
       if (tl.dying > 0) sc = tl.dying / 0.22;
+      else if (g.sel && g.sel[0] === r && g.sel[1] === c) sc = 1.08 + Math.sin(g.anim * 10) * 0.06; // อันที่เลือกเต้นตุบๆ
       const img = tl.sp === 'rainbow' ? RAINBOW_IMG : GEM_IMG[tl.t];
       ctx.save();
       ctx.translate(cx, cy);
@@ -502,6 +504,13 @@ export default function GemSwap() {
         ctx.fillRect(-3, -3, 6, 6);
         ctx.fillRect(-10, -1, 4, 2); ctx.fillRect(6, -1, 4, 2); ctx.fillRect(-1, -10, 2, 4); ctx.fillRect(-1, 6, 2, 4);
       }
+      // ประกายวิบวับสุ่มๆ บนอัญมณี
+      if (!tl.dying && (Math.floor(g.anim * 3) + r * 5 + c * 3) % 29 === 0) {
+        const k = 3 + (g.anim * 12) % 4;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(-12, -14 - k, 3, k * 2 + 3);
+        ctx.fillRect(-12 - k, -14, k * 2 + 3, 3);
+      }
       ctx.restore();
     };
 
@@ -517,6 +526,15 @@ export default function GemSwap() {
       th.sky.forEach(([at, c]) => bg.addColorStop(at, c));
       ctx.fillStyle = bg;
       ctx.fillRect(-20, -20, W + 40, H + 40);
+      // ฟองประกายลอยขึ้นช้าๆ เป็นฉากหลัง
+      for (let i = 0; i < 26; i++) {
+        const sp = 14 + (i % 5) * 7;
+        const y = H + 20 - ((g.anim * sp + i * 83) % (H + 40));
+        const x = ((i * 157) % W) + Math.sin(g.anim * 1.5 + i) * 10;
+        const s = 3 + (i % 4) * 2;
+        ctx.fillStyle = ['rgba(255,255,255,0.35)', 'rgba(255,212,94,0.4)', 'rgba(183,156,255,0.45)', 'rgba(127,216,255,0.4)'][i % 4];
+        ctx.fillRect(x, y, s, s);
+      }
 
       // กรอบกระดาน
       panel(ctx, BX - 12, BY - 12, N * CELL + 24, N * CELL + 16, bd.frame, INK);
@@ -542,7 +560,7 @@ export default function GemSwap() {
       ctx.beginPath();
       ctx.rect(BX, BY, N * CELL, N * CELL);
       ctx.clip();
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (g.grid[r][c]) drawTile(g.grid[r][c], th, bd);
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (g.grid[r][c]) drawTile(g.grid[r][c], th, bd, r, c);
       // เอฟเฟกต์ล้างแถว / คอลัมน์ / ระเบิด
       for (const f of g.fx) {
         ctx.globalAlpha = f.life / 0.35;
@@ -566,7 +584,8 @@ export default function GemSwap() {
       panel(ctx, 20, 34, 280, 432, th.panel, th.panelLine);
       text(ctx, 'GEM SWAP', 160, 70, { size: 18, align: 'center', color: '#B05CFF', shadow: th.panelInk });
       text(ctx, 'คะแนน', 160, 112, { size: 16, align: 'center', font: THAI_FONT, color: th.panelInk });
-      text(ctx, pad5(g.score), 160, 142, { size: 22, align: 'center', color: th.panelInk });
+      const bump = g.shown < g.score ? 1.12 : 1;
+      text(ctx, pad5(g.shown), 160, 142, { size: 22 * bump, align: 'center', color: g.shown < g.score ? '#E0892B' : th.panelInk });
       // หลอดดาว
       const pct = Math.min(1, g.score / STARS[2]);
       ctx.fillStyle = INK;
