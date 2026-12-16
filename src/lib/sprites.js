@@ -374,6 +374,22 @@ export const EGG_SHELL = pad([
 ]);
 export const EGG_SHELL_PAL = { D: INK, Y: '#FFF4D6', W: '#FFFFFF', O: '#FFB347' };
 
+// เพชรสีม่วง (รูปการ์ดเกม Gem Swap)
+export const GEM = pad([
+  '.....DD.....',
+  '....DCCD....',
+  '...DCWCCD...',
+  '..DCWCCCCD..',
+  '.DCWCCCCCCD.',
+  'DCCCCCCCCCCD',
+  '.DCCCCCCCSD.',
+  '..DCCCCCSD..',
+  '...DCCCSD...',
+  '....DCSD....',
+  '.....DD.....',
+]);
+export const GEM_PAL = { D: INK, C: '#B05CFF', S: '#7A2FD0', W: '#F1E0FF' };
+
 export const BOMB = pad([
   '.......OY..',
   '......DO...',

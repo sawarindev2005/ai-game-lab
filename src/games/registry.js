@@ -11,10 +11,12 @@ import FruitCatch from './FruitCatch/FruitCatch.jsx';
 import WormRush from './WormRush/WormRush.jsx';
 import RoadSmash from './RoadSmash/RoadSmash.jsx';
 import CoinRun from './CoinRun/CoinRun.jsx';
+import FruitChop from './FruitChop/FruitChop.jsx';
+import GemSwap from './GemSwap/GemSwap.jsx';
 import { lazy } from 'react';
 import {
   DINO, DINO_HEAD, APPLE, FRUIT_PAL, STAR, STAR_PAL, WORM, WORM_PAL, TRUCK, TRUCK_PAL, GRASS_BLOCK, GRASS_BLOCK_PAL,
-  COIN, COIN_PAL,
+  COIN, COIN_PAL, GRAPE, GEM, GEM_PAL,
 } from '../lib/sprites.js';
 // เกม 3 มิติไฟล์ใหญ่ (มี three.js) → โหลดเฉพาะตอนกดเล่น
 const BlockLand = lazy(() => import('./BlockLand/BlockLand.jsx'));
@@ -105,6 +107,30 @@ export const GAMES = [
     card: { dark: { accent: '#FFB347', thumb: '#3A2C6E' }, light: { accent: '#FFB238', thumb: '#FFF1CC' } },
     thumb: { rows: COIN[0], pal: COIN_PAL },
     component: CoinRun,
+  },
+  {
+    id: 'fruit-chop',
+    title: 'Fruit Chop',
+    thai: 'ฟันผลไม้',
+    desc: 'ผลไม้ลอยขึ้นมา! ลากเมาส์หรือนิ้วฟันให้ขาดครึ่ง ฟันหลายลูกในครั้งเดียวได้คอมโบ ระวังระเบิดกับก้อนหิน และอย่าปล่อยให้ผลไม้หล่นพื้น!',
+    level: 2,
+    levelText: 'ปานกลาง',
+    controls: 'กดค้างแล้วลากเมาส์ / ลากนิ้ว ผ่านผลไม้ = ฟัน · ฟันระเบิด = เสียหัวใจ · ฟันหิน = เสียคะแนน',
+    card: { dark: { accent: '#FF8FB1', thumb: '#2F5A3A' }, light: { accent: '#FF8FB1', thumb: '#E6F7D9' } },
+    thumb: { rows: GRAPE, pal: FRUIT_PAL },
+    component: FruitChop,
+  },
+  {
+    id: 'gem-swap',
+    title: 'Gem Swap',
+    thai: 'เลื่อนสลับเรียง 3',
+    desc: 'ลากอัญมณีสลับกับช่องข้างๆ ให้เรียงสีเดียวกัน 3 อันขึ้นไป เรียง 4 ได้ตัวล้างแถว เรียงรูป L/T ได้ระเบิด เรียง 5 ได้ลูกสายรุ้ง! มี 25 ตา เก็บให้ได้ 3 ดาว',
+    level: 1,
+    levelText: 'ง่าย',
+    controls: 'ลากอัญมณีไปทางช่องข้างๆ = สลับ (หรือคลิก/แตะทีละ 2 ช่องที่อยู่ติดกัน) · เฉยนาน 6 วินาทีจะมีใบ้',
+    card: { dark: { accent: '#CDB6FF', thumb: '#3A2C6E' }, light: { accent: '#B79CFF', thumb: '#F1EAFF' } },
+    thumb: { rows: GEM, pal: GEM_PAL },
+    component: GemSwap,
   },
   {
     id: 'block-land',
