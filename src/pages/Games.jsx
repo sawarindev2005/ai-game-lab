@@ -4,20 +4,28 @@ import PixelDino from '../components/PixelDino.jsx';
 import PixelIcon from '../components/PixelIcon.jsx';
 import { GAMES } from '../games/registry.js';
 import { sfx } from '../lib/sound.js';
-import { useTokens } from '../lib/theme.js';
+import { useTheme, useTokens } from '../lib/theme.js';
 import { DINO_PALETTES } from '../lib/sprites.js';
 
+// ช่องความยาก 4 ช่อง สีตามระดับ (--lv-1 ถึง --lv-4 อยู่ใน global.css)
 function Level({ level, text }) {
   return (
-    <div className="level" aria-label={`ความยาก: ${text}`}>
-      {[1, 2, 3, 4].map((i) => <i key={i} className={i <= level ? 'on' : ''} />)}
-      <span>{text}</span>
+    <div className="level" style={{ '--lv': `var(--lv-${level})` }}>
+      <span className="level-label">ความยาก</span>
+      <span className="level-pips" aria-hidden="true">
+        {[1, 2, 3, 4].map((i) => <i key={i} className={i <= level ? 'on' : ''} />)}
+      </span>
+      <span className="level-text">{text}</span>
     </div>
   );
 }
 
+// สีการ์ดของแต่ละเกมมาจาก card ใน registry.js (ถ้าไม่ได้ใส่ ใช้สีม่วงกลางๆ)
+const DEFAULT_CARD = { dark: { accent: '#B79CFF', thumb: '#33275E' }, light: { accent: '#7FD8FF', thumb: '#EEF3F8' } };
+
 export default function Games() {
   const tk = useTokens();
+  const theme = useTheme();
   return (
     <section className="section page">
       <div className="page-head">
@@ -30,28 +38,30 @@ export default function Games() {
       </div>
 
       <div className="game-grid">
-        {GAMES.filter((g) => !g.hidden).map((g) => (
-          <Link key={g.id} to={`/games/${g.id}`} className="px-card game-card" onClick={() => sfx.click()}>
-            <div className="game-thumb">
-              <PixelSprite rows={g.thumb.rows} pal={g.thumb.pal === 'theme-dino' ? { ...DINO_PALETTES[tk.dino], D: tk.ink, K: tk.ink } : g.thumb.pal} scale={g.thumb.rows[0].length > 12 ? 6 : 10} className="float" />
-            </div>
-            <div className="game-info">
-              <h2>{g.title}</h2>
-              <p className="thai">{g.thai}</p>
-              <p>{g.desc}</p>
-              <Level level={g.level} text={g.levelText} />
-              <span className="px-btn px-btn-small"><PixelIcon name="PLAY" />เล่นเลย</span>
-            </div>
-          </Link>
-        ))}
+        {GAMES.filter((g) => !g.hidden).map((g) => {
+          const c = (g.card || DEFAULT_CARD)[theme];
+          return (
+            <Link key={g.id} to={`/games/${g.id}`} className="px-card game-card" style={{ '--accent': c.accent, '--thumb': c.thumb }} onClick={() => sfx.click()}>
+              <div className="game-thumb">
+                <span className="game-tag">{g.title}</span>
+                <PixelSprite rows={g.thumb.rows} pal={g.thumb.pal === 'theme-dino' ? { ...DINO_PALETTES[tk.dino], D: tk.ink, K: tk.ink } : g.thumb.pal} scale={g.thumb.rows[0].length > 12 ? 6 : 10} className="float" />
+              </div>
+              <div className="game-info">
+                <h2>{g.thai}</h2>
+                <p>{g.desc}</p>
+                <Level level={g.level} text={g.levelText} />
+                <span className="px-btn"><PixelIcon name="PLAY" />เล่นเลย</span>
+              </div>
+            </Link>
+          );
+        })}
 
-        <div className="px-card game-card soon">
+        <div className="game-card soon">
           <div className="game-thumb"><span className="q">?</span></div>
           <div className="game-info">
-            <h2>Coming Soon</h2>
-            <p className="thai">เกมของน้องอาจมาอยู่ตรงนี้!</p>
+            <h2>เกมของน้องอาจมาอยู่ตรงนี้!</h2>
             <p>ทำเกมเจ๋งๆ แล้วส่งผลงานมา เกมที่ดีที่สุดจะได้ขึ้นมาอยู่ในเมนูนี้</p>
-            <Link to="/submit" className="px-btn px-btn-small px-btn-alt"><PixelIcon name="CUP" />ส่งผลงาน</Link>
+            <Link to="/submit" className="px-btn px-btn-alt"><PixelIcon name="CUP" />ส่งผลงาน</Link>
           </div>
         </div>
       </div>

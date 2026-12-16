@@ -2,6 +2,7 @@
 //  ★ รายการเกมทั้งหมด ★
 //  อยากเพิ่มเกมใหม่: สร้างโฟลเดอร์ใน src/games/ แล้วเพิ่มอีก 1 ก้อน {…} ในลิสต์นี้
 //  hidden: true = ไม่แสดงในเมนูเกม (แต่ยังเปิดผ่านลิงก์ #/games/<id> ได้)
+//  card = สีการ์ดในหน้าเลือกเกม แยกโหมดมืด/สว่าง (accent = สีขอบ+ป้ายชื่อ, thumb = สีพื้นรูปเกม)
 // ─────────────────────────────────────────────────────────────
 import DinoMemory from './DinoMemory/DinoMemory.jsx';
 import EggPop from './EggPop/EggPop.jsx';
@@ -25,6 +26,7 @@ export const GAMES = [
     level: 1,
     levelText: 'ง่าย',
     controls: 'คลิกหรือแตะการ์ดเพื่อเปิด (หรือกด Tab แล้ว Enter)',
+    card: { dark: { accent: '#FFD45E', thumb: '#2C4C7A' }, light: { accent: '#FFC93C', thumb: '#CFEFFF' } },
     thumb: { rows: STAR, pal: STAR_PAL },
     component: DinoMemory,
   },
@@ -36,7 +38,7 @@ export const GAMES = [
     level: 3,
     levelText: 'ท้าทาย',
     controls: 'ขยับเมาส์ / ลากนิ้ว = เลี้ยว · กดค้าง / Space = พุ่ง (ตัวจะสั้นลง) · ← → ก็เลี้ยวได้',
-    color: '#C9E9B8',
+    card: { dark: { accent: '#8BEA7E', thumb: '#4A2350' }, light: { accent: '#7ED957', thumb: '#FFE3D6' } },
     thumb: { rows: WORM, pal: WORM_PAL },
     component: WormRush,
   },
@@ -48,6 +50,7 @@ export const GAMES = [
     level: 2,
     levelText: 'ปานกลาง',
     controls: 'กด Space / ↑ หรือแตะจอ = กระโดด (กดค้าง = กระโดดสูงขึ้น)',
+    card: { dark: { accent: '#7FD8FF', thumb: '#4B2F86' }, light: { accent: '#4DA8FF', thumb: '#E3F4FF' } },
     thumb: { rows: DINO.jump, pal: 'theme-dino' },
     component: DinoJump,
     hidden: true, // ลบบรรทัดนี้ถ้าอยากให้กลับมาในเมนู
@@ -60,6 +63,7 @@ export const GAMES = [
     level: 3,
     levelText: 'ท้าทาย',
     controls: 'กด ← → (หรือ A / D) หรือลากนิ้ว/เมาส์บนจอ = ขยับไดโน',
+    card: { dark: { accent: '#FF8A7A', thumb: '#2F5A3A' }, light: { accent: '#FF8A6B', thumb: '#E6F7D9' } },
     thumb: { rows: APPLE, pal: FRUIT_PAL },
     component: FruitCatch,
     hidden: true, // ลบบรรทัดนี้ถ้าอยากให้กลับมาในเมนู
@@ -72,7 +76,7 @@ export const GAMES = [
     level: 4,
     levelText: 'ยากสุด',
     controls: '↑ = เร่ง · ↓ = เบรก · ← → = เอียงรถตอนลอย · Space = ไนตรัส (มือถือ/เมาส์ กดปุ่มบนจอได้)',
-    color: '#FFB35E',
+    card: { dark: { accent: '#FF8A7A', thumb: '#1F4E5A' }, light: { accent: '#FF8A6B', thumb: '#D6F5EA' } },
     thumb: { rows: TRUCK, pal: TRUCK_PAL },
     component: RoadSmash,
   },
@@ -84,6 +88,7 @@ export const GAMES = [
     level: 2,
     levelText: 'ปานกลาง',
     controls: 'คลิกหรือแตะไดโนที่โผล่มา (บนคอมกดเลข 1–9 ได้ เรียงแบบแป้นตัวเลข)',
+    card: { dark: { accent: '#FF8FB1', thumb: '#5A2C4E' }, light: { accent: '#FF8FB1', thumb: '#FFE3EE' } },
     thumb: { rows: DINO_HEAD, pal: 'theme-dino' }, // dino colour follows dark/light mode
     component: EggPop,
   },
@@ -95,7 +100,7 @@ export const GAMES = [
     level: 3,
     levelText: 'ท้าทาย',
     controls: 'คลิกที่จอเพื่อเริ่ม · WASD = เดิน · เมาส์ = มอง · Space = กระโดด · Shift = วิ่ง · คลิกซ้ายค้าง = ขุด/ตี · คลิกขวา = วาง/ใช้/กิน · E = กระเป๋า+คราฟต์ · Esc = หยุด',
-    color: '#9FD4FF',
+    card: { dark: { accent: '#9FD4FF', thumb: '#2A4A5E' }, light: { accent: '#4DA8FF', thumb: '#DDF1FF' } },
     thumb: { rows: GRASS_BLOCK, pal: GRASS_BLOCK_PAL },
     component: BlockLand,
     hidden: true, // ลบบรรทัดนี้ถ้าอยากให้กลับมาในเมนู
