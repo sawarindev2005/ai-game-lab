@@ -13,6 +13,7 @@ import RoadSmash from './RoadSmash/RoadSmash.jsx';
 import CoinRun from './CoinRun/CoinRun.jsx';
 import FruitChop from './FruitChop/FruitChop.jsx';
 import GemSwap from './GemSwap/GemSwap.jsx';
+import Jigsaw from './Jigsaw/Jigsaw.jsx';
 import { lazy } from 'react';
 import {
   DINO, DINO_HEAD, APPLE, FRUIT_PAL, STAR, STAR_PAL, WORM, WORM_PAL, TRUCK, TRUCK_PAL, GRASS_BLOCK, GRASS_BLOCK_PAL,
@@ -131,6 +132,18 @@ export const GAMES = [
     card: { dark: { accent: '#CDB6FF', thumb: '#3A2C6E' }, light: { accent: '#B79CFF', thumb: '#F1EAFF' } },
     thumb: { rows: GEM, pal: GEM_PAL },
     component: GemSwap,
+  },
+  {
+    id: 'jigsaw',
+    title: 'Jigsaw',
+    thai: 'ต่อจิ๊กซอว์',
+    desc: 'เลือกภาพ (ไดโนในทุ่งหญ้า อวกาศ ปิกนิกผลไม้) และความยาก 5 ระดับ ตั้งแต่ 3×3 ถึง 8×8 สุดโหด (ชิ้นส่วนหมุนมา!) แล้วลากชิ้นส่วนไปต่อให้เป็นภาพ ใช้เวลาให้น้อยที่สุด!',
+    level: 1,
+    levelText: 'ง่าย',
+    controls: 'ลากชิ้นส่วนไปวางบนกระดาน (วางใกล้ที่ถูกจะดูดเข้าเอง) · กดค้างปุ่ม "ดูภาพ" = ดูภาพเต็ม · ระดับสุดโหด: แตะชิ้น = หมุน 90°',
+    card: { dark: { accent: '#7FD8FF', thumb: '#2C4C7A' }, light: { accent: '#4DA8FF', thumb: '#E3F4FF' } },
+    thumb: { rows: DINO.walk1, pal: 'theme-dino' },
+    component: Jigsaw,
   },
   {
     id: 'block-land',

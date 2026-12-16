@@ -389,6 +389,24 @@ export const GEM = pad([
   '.....DD.....',
 ]);
 export const GEM_PAL = { D: INK, C: '#B05CFF', S: '#7A2FD0', W: '#F1E0FF' };
+// ชิ้นจิ๊กซอว์ (ตกแต่งการ์ดเกม Jigsaw)
+export const PUZZLE = pad([
+  '....DD......',
+  '...DCCD.....',
+  'DDDDCCDDDD..',
+  'DCCCCCCCCD..',
+  'DCWCCCCCCDD.',
+  'DCCCCCCCCCCD',
+  'DCCCCCCCCCCD',
+  'DCCCCCCCCDD.',
+  'DCCCCCCCCD..',
+  'DDDDDDDDDD..',
+]);
+export const PUZZLE_PALS = {
+  blue: { D: INK, C: '#4DA8FF', W: '#E3F4FF' },
+  pink: { D: INK, C: '#FF8FB1', W: '#FFE3EE' },
+  yellow: { D: INK, C: '#FFD45E', W: '#FFFBE0' },
+};
 
 export const BOMB = pad([
   '.......OY..',
