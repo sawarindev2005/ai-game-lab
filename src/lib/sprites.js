@@ -183,6 +183,47 @@ export const METEOR = pad([
 ]);
 export const METEOR_PAL = { D: INK, S: '#6E5DA3', M: '#3D2E6B', O: '#FF7A45', Y: '#FFD45E' };
 
+// เหรียญหมุน 3 ท่า (หน้าเต็ม → แคบ → สันเหรียญ)
+export const COIN = [
+  pad([
+    '...DDDD...',
+    '.DDYYYYDD.',
+    '.DYWYYYOD.',
+    'DYWYOOYYOD',
+    'DYWYOYYYOD',
+    'DYYYOYYYOD',
+    'DYYYOYYYOD',
+    '.DYYYYYOD.',
+    '.DDOOOODD.',
+    '...DDDD...',
+  ]),
+  pad([
+    '...DDDD...',
+    '...DYYD...',
+    '..DWYYOD..',
+    '..DWYYOD..',
+    '..DWOYOD..',
+    '..DYOYOD..',
+    '..DYYYOD..',
+    '..DYYYOD..',
+    '...DOOD...',
+    '...DDDD...',
+  ]),
+  pad([
+    '....DD....',
+    '....DD....',
+    '...DYOD...',
+    '...DYOD...',
+    '...DYOD...',
+    '...DYOD...',
+    '...DYOD...',
+    '...DYOD...',
+    '....DD....',
+    '....DD....',
+  ]),
+];
+export const COIN_PAL = { D: INK, Y: '#FFD45E', W: '#FFFBE0', O: '#E0892B' };
+
 export const STAR = pad([
   '....D....',
   '...DYD...',

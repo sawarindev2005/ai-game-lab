@@ -10,9 +10,11 @@ import DinoJump from './DinoJump/DinoJump.jsx';
 import FruitCatch from './FruitCatch/FruitCatch.jsx';
 import WormRush from './WormRush/WormRush.jsx';
 import RoadSmash from './RoadSmash/RoadSmash.jsx';
+import CoinRun from './CoinRun/CoinRun.jsx';
 import { lazy } from 'react';
 import {
   DINO, DINO_HEAD, APPLE, FRUIT_PAL, STAR, STAR_PAL, WORM, WORM_PAL, TRUCK, TRUCK_PAL, GRASS_BLOCK, GRASS_BLOCK_PAL,
+  COIN, COIN_PAL,
 } from '../lib/sprites.js';
 // เกม 3 มิติไฟล์ใหญ่ (มี three.js) → โหลดเฉพาะตอนกดเล่น
 const BlockLand = lazy(() => import('./BlockLand/BlockLand.jsx'));
@@ -91,6 +93,18 @@ export const GAMES = [
     card: { dark: { accent: '#FF8FB1', thumb: '#5A2C4E' }, light: { accent: '#FF8FB1', thumb: '#FFE3EE' } },
     thumb: { rows: DINO_HEAD, pal: 'theme-dino' }, // dino colour follows dark/light mode
     component: EggPop,
+  },
+  {
+    id: 'coin-run',
+    title: 'Coin Run',
+    thai: 'บล็อกบอยวิ่งเก็บเหรียญ',
+    desc: 'พาบล็อกบอยวิ่งเก็บเหรียญ กระโดดข้ามเสาหินและบอลหนาม สไลด์ลอดบอลหนามที่ห้อยโซ่ ยิ่งวิ่งนานยิ่งเร็วขึ้นเรื่อยๆ!',
+    level: 2,
+    levelText: 'ปานกลาง',
+    controls: 'Space / ↑ หรือแตะจอ = กระโดด (กดค้าง = สูงขึ้น) · ↓ / S หรือปุ่ม "สไลด์" มุมซ้ายล่าง = สไลด์ (กดลงตอนลอย = ดิ่งลงพื้น)',
+    card: { dark: { accent: '#FFB347', thumb: '#3A2C6E' }, light: { accent: '#FFB238', thumb: '#FFF1CC' } },
+    thumb: { rows: COIN[0], pal: COIN_PAL },
+    component: CoinRun,
   },
   {
     id: 'block-land',
