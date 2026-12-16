@@ -30,7 +30,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px 18px;
-  max-width: min(480px, calc((100svh - 330px) * 1.1));
+  max-width: min(var(--grid-cap, 480px), calc((100svh - var(--game-chrome, 250px) - 80px) * 1.1));
   margin: 0 auto;
 }
 .ep-hole {

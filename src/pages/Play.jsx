@@ -1,27 +1,29 @@
-import { Suspense } from 'react';
+import { Suspense, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { findGame, GAMES } from '../games/registry.js';
 import MuteButton from '../components/MuteButton.jsx';
+import FullscreenButton from '../components/FullscreenButton.jsx';
 import PixelDino from '../components/PixelDino.jsx';
 import PixelIcon from '../components/PixelIcon.jsx';
 
 export default function Play() {
   const { id } = useParams();
   const game = findGame(id);
+  const playRef = useRef(null); // กล่องที่ขยายเต็มจอ
   if (!game) {
     return (
       <section className="section page center">
         <div className="lost-dino"><PixelDino scale={6} walking={false} /></div>
         <h1 className="page-title">ไม่เจอเกมนี้</h1>
-        <Link to="/games" className="px-btn">← กลับไปเลือกเกม</Link>
+        <Link to="/games" className="px-btn"><PixelIcon name="PLAY_L" />กลับไปเลือกเกม</Link>
       </section>
     );
   }
   const Game = game.component;
   return (
-    <section className="section page play">
+    <section className="section page play" ref={playRef}>
       <div className="play-bar">
-        <Link to="/games" className="px-btn px-btn-small">← เลือกเกม</Link>
+        <Link to="/games" className="px-btn px-btn-small"><PixelIcon name="PLAY_L" />เลือกเกม</Link>
         <div className="play-title">
           <h1>{game.title}</h1>
           <span>{game.thai}</span>
@@ -33,7 +35,10 @@ export default function Play() {
           <Game key={game.id} />
         </Suspense>
       </div>
-      <p className="controls"><PixelIcon name="JOYSTICK" /><b>วิธีเล่น:</b> {game.controls}</p>
+      <div className="play-foot">
+        <p className="controls"><PixelIcon name="JOYSTICK" /><b>วิธีเล่น:</b> {game.controls}</p>
+        <FullscreenButton target={playRef} />
+      </div>
     </section>
   );
 }

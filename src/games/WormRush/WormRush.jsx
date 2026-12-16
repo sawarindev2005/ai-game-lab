@@ -607,7 +607,7 @@ export default function WormRush() {
   return (
     <canvas
       ref={ref}
-      style={{ aspectRatio: `${W} / ${H}`, width: `min(100%, calc((100svh - 250px) * ${W / H}))`, margin: '0 auto', touchAction: 'none', cursor: 'crosshair' }}
+      style={{ aspectRatio: `${W} / ${H}`, width: `min(100%, calc((100svh - var(--game-chrome, 250px)) * ${W / H}))`, margin: '0 auto', touchAction: 'none', cursor: 'crosshair' }}
       aria-label="เกม Worm Rush: บังคับหนอนด้วยเมาส์ กินอาหารให้ตัวยาว หลบงูตัวอื่น"
       role="img"
     />

@@ -157,7 +157,7 @@ export default function DinoMemory() {
 
       <div
         className="mem-grid"
-        style={{ gridTemplateColumns: `repeat(${lv.cols}, 1fr)`, maxWidth: `min(560px, calc((100svh - 330px) * ${lv.cols / lv.rows}))` }}
+        style={{ gridTemplateColumns: `repeat(${lv.cols}, 1fr)`, maxWidth: `min(var(--grid-cap, 560px), calc((100svh - var(--game-chrome, 250px) - 80px) * ${lv.cols / lv.rows}))` }}
       >
         {cards.map((c, i) => {
           const shown = c.open || c.done;

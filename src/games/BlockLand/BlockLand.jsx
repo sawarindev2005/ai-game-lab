@@ -1542,7 +1542,7 @@ export default function BlockLand() {
   return (
     <div
       ref={wrapRef}
-      style={{ position: 'relative', aspectRatio: `${W_} / ${H_}`, width: `min(100%, calc((100svh - 250px) * ${W_ / H_}))`, margin: '0 auto', background: '#000' }}
+      style={{ position: 'relative', aspectRatio: `${W_} / ${H_}`, width: `min(100%, calc((100svh - var(--game-chrome, 250px)) * ${W_ / H_}))`, margin: '0 auto', background: '#000' }}
     >
       <canvas ref={glRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
       <canvas

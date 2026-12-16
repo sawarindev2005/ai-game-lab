@@ -1200,7 +1200,7 @@ export default function RoadSmash() {
   return (
     <canvas
       ref={ref}
-      style={{ aspectRatio: `${W} / ${H}`, width: `min(100%, calc((100svh - 250px) * ${W / H}))`, margin: '0 auto', touchAction: 'none' }}
+      style={{ aspectRatio: `${W} / ${H}`, width: `min(100%, calc((100svh - var(--game-chrome, 250px)) * ${W / H}))`, margin: '0 auto', touchAction: 'none' }}
       aria-label="เกม Road Smash: ขับรถชนซอมบี้ อัปเกรดรถ ไปให้ถึงเส้นชัย"
       role="img"
     />
