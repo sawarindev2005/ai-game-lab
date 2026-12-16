@@ -29,15 +29,16 @@ export const GAMES = [
     component: DinoMemory,
   },
   {
-    id: 'egg-pop',
-    title: 'Egg Pop',
-    thai: 'ไดโนโผล่จากไข่',
-    desc: 'ไดโนโผล่ออกมาจากไข่ กดให้ทันใน 30 วินาที เจอไดโนทองได้โบนัส แต่อย่ากดระเบิดนะ!',
-    level: 2,
-    levelText: 'ปานกลาง',
-    controls: 'คลิกหรือแตะไดโนที่โผล่มา (บนคอมกดเลข 1–9 ได้ เรียงแบบแป้นตัวเลข)',
-    thumb: { rows: DINO_HEAD, pal: 'theme-dino' }, // dino colour follows dark/light mode
-    component: EggPop,
+    id: 'road-smash',
+    title: 'Road Smash',
+    thai: 'ซิ่งชนซอมบี้',
+    desc: 'ขับรถชนซอมบี้เก็บเงิน เอาไปแต่งรถ (เครื่องยนต์ ล้อ ถังน้ำมัน กันชนหนาม ไนตรัส ปืน) แล้วฝ่าไปให้ถึงเส้นชัยทั้ง 4 ด่าน!',
+    level: 4,
+    levelText: 'ยากสุด',
+    controls: '↑ = เร่ง · ↓ = เบรก · ← → = เอียงรถตอนลอย · Space = ไนตรัส (มือถือ/เมาส์ กดปุ่มบนจอได้)',
+    color: '#FFB35E',
+    thumb: { rows: TRUCK, pal: TRUCK_PAL },
+    component: RoadSmash,
   },
   {
     id: 'dino-jump',
@@ -76,16 +77,15 @@ export const GAMES = [
     component: WormRush,
   },
   {
-    id: 'road-smash',
-    title: 'Road Smash',
-    thai: 'ซิ่งชนซอมบี้',
-    desc: 'ขับรถชนซอมบี้เก็บเงิน เอาไปแต่งรถ (เครื่องยนต์ ล้อ ถังน้ำมัน กันชนหนาม ไนตรัส ปืน) แล้วฝ่าไปให้ถึงเส้นชัยทั้ง 4 ด่าน!',
-    level: 4,
-    levelText: 'ยากสุด',
-    controls: '↑ = เร่ง · ↓ = เบรก · ← → = เอียงรถตอนลอย · Space = ไนตรัส (มือถือ/เมาส์ กดปุ่มบนจอได้)',
-    color: '#FFB35E',
-    thumb: { rows: TRUCK, pal: TRUCK_PAL },
-    component: RoadSmash,
+    id: 'egg-pop',
+    title: 'Egg Pop',
+    thai: 'ไดโนโผล่จากไข่',
+    desc: 'ไดโนโผล่ออกมาจากไข่ กดให้ทันใน 30 วินาที เจอไดโนทองได้โบนัส แต่อย่ากดระเบิดนะ!',
+    level: 2,
+    levelText: 'ปานกลาง',
+    controls: 'คลิกหรือแตะไดโนที่โผล่มา (บนคอมกดเลข 1–9 ได้ เรียงแบบแป้นตัวเลข)',
+    thumb: { rows: DINO_HEAD, pal: 'theme-dino' }, // dino colour follows dark/light mode
+    component: EggPop,
   },
   {
     id: 'block-land',
@@ -98,6 +98,7 @@ export const GAMES = [
     color: '#9FD4FF',
     thumb: { rows: GRASS_BLOCK, pal: GRASS_BLOCK_PAL },
     component: BlockLand,
+    hidden: true, // ลบบรรทัดนี้ถ้าอยากให้กลับมาในเมนู
   },
 ];
 
