@@ -5,6 +5,14 @@ import MuteButton from '../components/MuteButton.jsx';
 import FullscreenButton from '../components/FullscreenButton.jsx';
 import PixelDino from '../components/PixelDino.jsx';
 import PixelIcon from '../components/PixelIcon.jsx';
+import GameMini from '../components/GameMini.jsx';
+
+// "เล่นเกมอื่นต่อ": 3 เกมถัดไปในเมนู (วนกลับต้นรายการ)
+const nextGames = (game) => {
+  const list = GAMES.filter((g) => !g.hidden && g.id !== game.id);
+  const start = Math.max(0, GAMES.filter((g) => !g.hidden).findIndex((g) => g.id === game.id));
+  return Array.from({ length: Math.min(3, list.length) }, (_, i) => list[(start + i) % list.length]);
+};
 
 export default function Play() {
   const { id } = useParams();
@@ -24,7 +32,7 @@ export default function Play() {
     <section className="section page play" ref={playRef}>
       <div className="play-bar">
         <Link to="/games" className="px-btn px-btn-small"><PixelIcon name="PLAY_L" />เลือกเกม</Link>
-        <div className="play-title">
+        <div className="play-title marquee">
           <h1>{game.title}</h1>
           <span>{game.thai}</span>
         </div>
@@ -36,8 +44,14 @@ export default function Play() {
         </Suspense>
       </div>
       <div className="play-foot">
-        <p className="controls"><PixelIcon name="JOYSTICK" /><b>วิธีเล่น:</b> {game.controls}</p>
+        <p className="controls px-card"><PixelIcon name="JOYSTICK" /><b>วิธีเล่น:</b> {game.controls}</p>
         <FullscreenButton target={playRef} />
+      </div>
+      <div className="more-games">
+        <h2 className="section-title">เล่นเกมอื่นต่อ</h2>
+        <div className="mini-grid">
+          {nextGames(game).map((g) => <GameMini key={g.id} game={g} />)}
+        </div>
       </div>
     </section>
   );
