@@ -1,19 +1,121 @@
 import { useEffect, useRef } from 'react';
-import { APPLE, FRUIT_PAL, drawSprite } from '../../lib/sprites.js';
+import { APPLE, BANANA, GRAPE, FRUIT_PAL, drawSprite } from '../../lib/sprites.js';
 import { sfx, beep } from '../../lib/sound.js';
 import { setupCanvas, text, panel, rand, pick, toGame, loadBest, saveBest, THAI_FONT, INK } from '../shared.js';
 
 // ── game settings (ลองเปลี่ยนตัวเลขดูได้!) ──
 const W = 800;
 const H = 500;
-const WORLD_R = 1500; // รัศมีสนาม
+const WORLD_R = 2200; // รัศมีสนาม (ใหญ่ขึ้นจากเดิม 1500)
 const START_LEN = 12; // ความยาวตอนเริ่ม
 const SPEED = 150; // ความเร็วปกติ
 const BOOST_SPEED = 290; // ความเร็วตอนพุ่ง
 const TURN = 4.4; // เลี้ยวเร็วแค่ไหน (เรเดียน/วินาที)
-const BOTS = 10; // จำนวนงูบอท
-const FOOD_COUNT = 380;
+const BOTS = 15; // จำนวนงูบอท
+const FOOD_COUNT = 800; // จำนวนผลไม้ในสนาม
+const ITEM_COUNT = 12; // จำนวนไอเทมพลังพิเศษในสนาม
 const BEST_KEY = 'agl-wormrush-best';
+
+// ── ผลไม้ (อาหารของหนอน) ──
+const ORANGE = [
+  '...DGG..',
+  '..OOOO..',
+  '.OWOOOO.',
+  'OWOOOOOO',
+  'OOOOOOOO',
+  'OOOOOOOO',
+  '.OOOOOO.',
+  '..OOOO..',
+];
+const CHERRY = [
+  '......DGG',
+  '.....DD..',
+  '....D..D.',
+  '...D....D',
+  '.RRR..RRR',
+  'RWRR.RWRR',
+  'RRRR.RRRR',
+  '.RR...RR.',
+];
+const STRAWBERRY = [
+  '..GGGG..',
+  '.GGGGGG.',
+  'RRRRRRRR',
+  'RYRRRYRR',
+  'RRRYRRRR',
+  '.RRRRYR.',
+  '..RYRR..',
+  '...RR...',
+];
+const WATERMELON = [
+  'RRRRRRRRRR',
+  'RKRRRKRRKR',
+  '.RRRKRRRR.',
+  '.WRRRRRRW.',
+  '..WWWWWW..',
+  '...GGGG...',
+];
+const FRUIT_COLORS = { ...FRUIT_PAL, O: '#FF9F43', K: INK };
+const FRUITS = [APPLE, BANANA, GRAPE, ORANGE, CHERRY, STRAWBERRY, WATERMELON];
+const APPLE_IDX = 0;
+
+// ── ไอเทมพลังพิเศษ (time = ใช้ได้กี่วินาที) ──
+const POWERS = {
+  double: { name: 'อาหาร ×2', color: '#FFD45E', time: 12 },
+  magnet: { name: 'แม่เหล็กดูดผลไม้', color: '#FF5D6C', time: 12 },
+  speed: { name: 'วิ่งเร็ว', color: '#7FD8FF', time: 7 },
+  shield: { name: 'โล่กันชน', color: '#B79CFF', time: 7 },
+};
+const POWER_ICONS = {
+  double: [
+    'Y...Y.YYY',
+    '.Y.Y.....',
+    '..Y....YY',
+    '.Y.Y.YY..',
+    'Y...Y.YYY',
+  ],
+  magnet: [
+    'WW...WW',
+    'RR...RR',
+    'RR...RR',
+    'RR...RR',
+    'RRR.RRR',
+    '.RRRRR.',
+    '..RRR..',
+  ],
+  speed: [
+    '....YY.',
+    '...YY..',
+    '..YY...',
+    '.YYYYY.',
+    '...YY..',
+    '..YY...',
+    '.YY....',
+  ],
+  shield: [
+    '.SSSSS.',
+    'SSWSSSS',
+    'SSWSSSS',
+    'SSSSSSS',
+    '.SSSSS.',
+    '..SSS..',
+    '...S...',
+  ],
+};
+const ICON_PAL = { Y: '#FFD45E', W: '#FFFFFF', R: '#FF5D6C', S: '#B79CFF' };
+
+// วาดสไปรต์ลงแคนวาสเล็กครั้งเดียว (มีขอบเข้ม) แล้วค่อยแปะซ้ำ = เร็วกว่าวาดใหม่ทุกเฟรม
+const spriteImage = (rows, pal, s = 3) => {
+  const c = document.createElement('canvas');
+  c.width = (rows[0].length + 2) * s;
+  c.height = (rows.length + 2) * s;
+  const cx = c.getContext('2d');
+  const ink = {};
+  rows.join('').split('').forEach((ch) => { if (ch !== '.') ink[ch] = INK; });
+  for (const [ox, oy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) drawSprite(cx, rows, ink, ox * s, oy * s, s);
+  drawSprite(cx, rows, pal, s, s, s);
+  return c;
+};
 
 const SKINS = [
   ['#6BD66B', '#3FAE6A'],
@@ -25,7 +127,6 @@ const SKINS = [
   ['#FFFFFF', '#FF5D6C'],
   ['#8CE3A8', '#FFD45E'],
 ];
-const FOOD_COLORS = ['#FF5D6C', '#FFD45E', '#7FD8FF', '#FF8FB1', '#B79CFF', '#6BD66B', '#FF7A45'];
 const NAMES = ['Noodle', 'Mochi', 'Boba', 'Ramen', 'Taro', 'Pocky', 'Wasabi', 'Kiwi', 'Mango', 'Biscuit', 'Sushi', 'Tofu', 'Pudding', 'Nacho'];
 
 const radiusOf = (len) => 8 + Math.min(14, (len - START_LEN) * 0.045);
@@ -51,6 +152,10 @@ export default function WormRush() {
     let g;
 
     const BOOST_BTN = { x: 64, y: H - 64, r: 40 };
+    const FRUIT_IMG = FRUITS.map((f) => spriteImage(f, FRUIT_COLORS));
+    const ICON_IMG = {};
+    for (const k in POWER_ICONS) ICON_IMG[k] = spriteImage(POWER_ICONS[k], ICON_PAL);
+    const pw = (k) => g.power[k] > 0; // พลังนี้กำลังทำงานอยู่ไหม
 
     // ── สร้างงู ──
     const makeWorm = (x, y, len, skin, name, isPlayer = false) => {
@@ -80,24 +185,31 @@ export default function WormRush() {
       g.worms.push(makeWorm(p.x, p.y, len, pick(SKINS), pick(NAMES)));
     };
 
-    const addFood = (x, y, v = rand(0.5, 1.1), c = pick(FOOD_COLORS), apple = false) => {
-      g.food.push({ x, y, v, c, apple, r: apple ? 9 : 3 + v * 2.5, ph: rand(0, 6) });
+    const addFood = (x, y, v = rand(0.5, 1.1), apple = false) => {
+      const k = apple ? APPLE_IDX : Math.floor(Math.random() * FRUITS.length);
+      g.food.push({ x, y, v, k, apple, ph: rand(0, 6) });
     };
     const scatterFood = () => {
       const p = randomSpot(0, WORLD_R - 30);
-      if (Math.random() < 0.025) addFood(p.x, p.y, 4, '#FF5D6C', true);
+      if (Math.random() < 0.025) addFood(p.x, p.y, 4, true);
       else addFood(p.x, p.y);
+    };
+    const scatterItem = () => {
+      const p = randomSpot(150, WORLD_R - 80);
+      g.items.push({ x: p.x, y: p.y, type: pick(Object.keys(POWERS)), ph: rand(0, 6) });
     };
 
     const newGame = (mode) => {
       g = {
-        mode, time: 0, worms: [], food: [], pops: [], parts: [],
+        mode, time: 0, worms: [], food: [], items: [], pops: [], parts: [],
+        power: { double: 0, magnet: 0, speed: 0, shield: 0 },
         cam: { x: 0, y: 0, z: 1 }, overAt: 0, newBest: false, kills: 0, eatSfx: 0, shake: 0, bestLen: START_LEN,
       };
       g.player = makeWorm(0, 0, START_LEN, SKINS[0], 'YOU', true);
       g.worms.push(g.player);
       for (let i = 0; i < BOTS; i++) spawnBot();
       for (let i = 0; i < FOOD_COUNT; i++) scatterFood();
+      for (let i = 0; i < ITEM_COUNT; i++) scatterItem();
     };
     newGame('ready');
 
@@ -126,7 +238,7 @@ export default function WormRush() {
       w.alive = false;
       for (let i = 0; i < w.segs.length; i += 2) {
         const s = w.segs[i];
-        addFood(s.x + rand(-w.r, w.r), s.y + rand(-w.r, w.r), rand(1.2, 2), i % 4 === 0 ? w.skin[0] : w.skin[1]);
+        addFood(s.x + rand(-w.r, w.r), s.y + rand(-w.r, w.r), rand(1.2, 2));
       }
       const h = w.segs[0];
       burst(h.x, h.y, [w.skin[0], w.skin[1], '#FFFFFF'], 18);
@@ -226,7 +338,9 @@ export default function WormRush() {
 
       const canBoost = w.len > START_LEN + 2;
       w.boost = canBoost && (w.isPlayer ? wantBoost() : w.boostT > 0);
-      const sp = w.boost ? BOOST_SPEED : SPEED;
+      // พลังวิ่งเร็ว: เร็วขึ้นโดยตัวไม่หด
+      const fast = w.isPlayer && pw('speed');
+      const sp = w.boost ? BOOST_SPEED * (fast ? 1.25 : 1) : fast ? 240 : SPEED;
       h.x += Math.cos(w.angle) * sp * dt;
       h.y += Math.sin(w.angle) * sp * dt;
 
@@ -237,7 +351,7 @@ export default function WormRush() {
         if (w.dropT <= 0) {
           w.dropT = 0.14;
           const t = w.segs[w.segs.length - 1];
-          addFood(t.x + rand(-4, 4), t.y + rand(-4, 4), 0.35, w.skin[0]);
+          addFood(t.x + rand(-4, 4), t.y + rand(-4, 4), 0.35);
         }
       }
 
@@ -266,7 +380,9 @@ export default function WormRush() {
 
     const eat = (w) => {
       const h = w.segs[0];
-      const pull = (w.r + 34) ** 2;
+      const magnet = w.isPlayer && pw('magnet');
+      const mult = w.isPlayer && pw('double') ? 2 : 1;
+      const pull = (w.r + (magnet ? 170 : 34)) ** 2;
       const bite = (w.r + 6) ** 2;
       for (const f of g.food) {
         if (f.gone) continue;
@@ -275,7 +391,7 @@ export default function WormRush() {
         const d = dx * dx + dy * dy;
         if (d < bite) {
           f.gone = true;
-          w.len += f.v;
+          w.len += f.v * mult;
           if (w.isPlayer) {
             if (w.len > g.bestLen) g.bestLen = w.len;
             if (g.eatSfx <= 0) {
@@ -283,13 +399,26 @@ export default function WormRush() {
               g.eatSfx = 0.05;
             }
             if (f.apple) {
-              g.pops.push({ x: f.x, y: f.y - 14, txt: '+4', life: 0.8, c: '#E0892B' });
+              g.pops.push({ x: f.x, y: f.y - 14, txt: `+${4 * mult}`, life: 0.8, c: '#E0892B' });
               sfx.point();
             }
           }
         } else if (d < pull) {
-          f.x += dx * 0.12;
-          f.y += dy * 0.12;
+          const k = magnet ? 0.16 : 0.12;
+          f.x += dx * k;
+          f.y += dy * k;
+        }
+      }
+      // เก็บไอเทม (เฉพาะหนอนเรา)
+      if (!w.isPlayer) return;
+      for (const it of g.items) {
+        if (Math.hypot(h.x - it.x, h.y - it.y) < w.r + 22) {
+          it.gone = true;
+          const P = POWERS[it.type];
+          g.power[it.type] = P.time;
+          g.pops.push({ x: it.x, y: it.y - 24, txt: P.name, life: 1.2, c: P.color, thai: true });
+          burst(it.x, it.y, [P.color, '#FFFFFF'], 14);
+          sfx.buy();
         }
       }
     };
@@ -305,6 +434,7 @@ export default function WormRush() {
       const pl = g.player;
       if (g.mode === 'playing') {
         g.time += dt;
+        for (const k in g.power) g.power[k] = Math.max(0, g.power[k] - dt);
         if (pointer) {
           const dx = pointer.x - W / 2;
           const dy = pointer.y - H / 2;
@@ -328,6 +458,7 @@ export default function WormRush() {
         if (w.isPlayer && g.mode !== 'playing') continue;
         const h = w.segs[0];
         if (Math.hypot(h.x, h.y) > WORLD_R - w.r * 0.5) { killWorm(w, null); continue; }
+        if (w.isPlayer && pw('shield')) continue; // มีโล่ = ชนตัวคนอื่นแล้วไม่เป็นไร
         const o = hitWorm(w, h.x, h.y, w.r * 0.7);
         if (o) killWorm(w, o);
       }
@@ -335,6 +466,8 @@ export default function WormRush() {
       g.worms = g.worms.filter((w) => w.alive || w.isPlayer);
       g.food = g.food.filter((f) => !f.gone);
       while (g.food.length < FOOD_COUNT) scatterFood();
+      g.items = g.items.filter((it) => !it.gone);
+      if (g.items.length < ITEM_COUNT && Math.random() < dt * 0.5) scatterItem();
       if (g.worms.length - 1 < BOTS && Math.random() < dt * 0.8) spawnBot();
 
       // กล้องตามงูเรา และซูมออกเมื่อตัวใหญ่ขึ้น
@@ -439,30 +572,78 @@ export default function WormRush() {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // อาหาร
+      // ผลไม้
       const now = performance.now() / 1000;
       for (const f of g.food) {
         if (f.x < view.x0 - 20 || f.x > view.x1 + 20 || f.y < view.y0 - 20 || f.y > view.y1 + 20) continue;
-        if (f.apple) {
-          drawSprite(ctx, APPLE, FRUIT_PAL, f.x - 8, f.y - 8 + Math.sin(now * 3 + f.ph) * 2, 2);
-          continue;
-        }
-        const r = f.r * (1 + 0.15 * Math.sin(now * 4 + f.ph));
+        const img = FRUIT_IMG[f.k];
+        const size = f.apple ? 30 : 11 + f.v * 7; // ผลไม้ค่ามาก = ลูกใหญ่
+        const sc = (size / Math.max(img.width, img.height)) * (1 + 0.08 * Math.sin(now * 4 + f.ph));
+        const iw = img.width * sc;
+        const ih = img.height * sc;
+        ctx.drawImage(img, f.x - iw / 2, f.y - ih / 2 + (f.apple ? Math.sin(now * 3 + f.ph) * 2 : 0), iw, ih);
+      }
+
+      // ไอเทมพลังพิเศษ: ฟองกลมเรืองแสง + ไอคอน
+      for (const it of g.items) {
+        if (it.x < view.x0 - 40 || it.x > view.x1 + 40 || it.y < view.y0 - 40 || it.y > view.y1 + 40) continue;
+        const P = POWERS[it.type];
+        const bob = Math.sin(now * 3 + it.ph) * 4;
+        const r = 20 + Math.sin(now * 6 + it.ph) * 2;
+        ctx.globalAlpha = 0.3;
+        ctx.fillStyle = P.color;
+        ctx.beginPath();
+        ctx.arc(it.x, it.y + bob, r + 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
         ctx.fillStyle = INK;
-        ctx.fillRect(f.x - r - 1.5, f.y - r - 1.5, r * 2 + 3, r * 2 + 3);
-        ctx.fillStyle = f.c;
-        ctx.fillRect(f.x - r, f.y - r, r * 2, r * 2);
+        ctx.beginPath();
+        ctx.arc(it.x, it.y + bob, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = P.color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        const img = ICON_IMG[it.type];
+        const s = 26 / Math.max(img.width, img.height);
+        ctx.drawImage(img, it.x - (img.width * s) / 2, it.y + bob - (img.height * s) / 2, img.width * s, img.height * s);
       }
 
       // งู (งูเราอยู่บนสุด)
       for (const w of g.worms) if (w.alive && !w.isPlayer) drawWorm(w, view);
-      if (g.player.alive) drawWorm(g.player, view);
+      if (g.player.alive) {
+        drawWorm(g.player, view);
+        const h = g.player.segs[0];
+        // โล่ = วงฟองรอบหัว (กะพริบตอนใกล้หมด)
+        if (pw('shield') && (g.power.shield > 2 || Math.floor(now * 8) % 2)) {
+          ctx.strokeStyle = POWERS.shield.color;
+          ctx.lineWidth = 4;
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath();
+          ctx.arc(h.x, h.y, g.player.r + 12 + Math.sin(now * 8) * 2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        // แม่เหล็ก = วงประรอบหัว บอกระยะดูด
+        if (pw('magnet')) {
+          ctx.strokeStyle = 'rgba(255,93,108,0.5)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 10]);
+          ctx.beginPath();
+          ctx.arc(h.x, h.y, g.player.r + 170, now * 0.8, now * 0.8 + Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
 
       for (const p of g.parts) {
         ctx.fillStyle = p.c;
         ctx.fillRect(p.x, p.y, p.s, p.s);
       }
-      for (const p of g.pops) text(ctx, p.txt, p.x, p.y, { size: 14, align: 'center', color: p.c, shadow: '#fff' });
+      for (const p of g.pops) {
+        text(ctx, p.txt, p.x, p.y, p.thai
+          ? { size: 18, align: 'center', color: p.c, shadow: INK, font: THAI_FONT }
+          : { size: 14, align: 'center', color: p.c, shadow: '#fff' });
+      }
       ctx.restore();
 
       drawHud();
@@ -475,6 +656,21 @@ export default function WormRush() {
       text(ctx, `LEN ${Math.floor(pl.alive ? pl.len : g.bestLen)}`, 16, 24, { size: 14, color: INK, shadow: '#fff' });
       text(ctx, `HI ${Math.max(best, Math.floor(g.bestLen))}`, 16, 48, { size: 10, color: INK });
       if (g.kills) text(ctx, `KO ${g.kills}`, 16, 68, { size: 10, color: '#FF5D6C' });
+
+      // พลังที่กำลังใช้อยู่ + หลอดเวลา
+      let py = 90;
+      for (const k in POWERS) {
+        if (!pw(k)) continue;
+        const P = POWERS[k];
+        const img = ICON_IMG[k];
+        const s = 22 / Math.max(img.width, img.height);
+        ctx.drawImage(img, 16, py, img.width * s, img.height * s);
+        ctx.fillStyle = INK;
+        ctx.fillRect(44, py + 4, 104, 14);
+        ctx.fillStyle = P.color;
+        ctx.fillRect(46, py + 6, 100 * (g.power[k] / P.time), 10);
+        py += 28;
+      }
 
       // อันดับ
       const top = g.worms.filter((w) => w.alive).sort((a, b) => b.len - a.len).slice(0, 5);
@@ -498,6 +694,10 @@ export default function WormRush() {
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 2;
       ctx.stroke();
+      for (const it of g.items) {
+        ctx.fillStyle = POWERS[it.type].color;
+        ctx.fillRect(mx + (it.x / WORLD_R) * mr - 1, my + (it.y / WORLD_R) * mr - 1, 2, 2);
+      }
       for (const w of g.worms) {
         if (!w.alive) continue;
         const h = w.segs[0];
@@ -519,12 +719,20 @@ export default function WormRush() {
       }
 
       if (g.mode === 'ready') {
-        panel(ctx, 170, 120, 460, 210);
-        text(ctx, 'WORM RUSH', W / 2, 158, { size: 22, align: 'center', color: '#6BD66B', shadow: INK });
-        text(ctx, 'ขยับเมาส์ / ลากนิ้ว = บังคับหนอน', W / 2, 202, { size: 17, align: 'center', font: THAI_FONT });
-        text(ctx, 'กดค้าง / SPACE = พุ่ง (ตัวจะสั้นลง)', W / 2, 232, { size: 17, align: 'center', font: THAI_FONT });
-        text(ctx, 'กินให้ตัวยาว อย่าเอาหัวชนตัวคนอื่น!', W / 2, 262, { size: 17, align: 'center', font: THAI_FONT, color: '#FF5D6C' });
-        text(ctx, 'คลิกหรือแตะจอเพื่อเริ่ม', W / 2, 300, { size: 17, align: 'center', font: THAI_FONT, color: '#3FAE6A' });
+        panel(ctx, 150, 100, 500, 280);
+        text(ctx, 'WORM RUSH', W / 2, 138, { size: 22, align: 'center', color: '#6BD66B', shadow: INK });
+        text(ctx, 'ขยับเมาส์ / ลากนิ้ว = บังคับหนอน', W / 2, 180, { size: 17, align: 'center', font: THAI_FONT });
+        text(ctx, 'กดค้าง / SPACE = พุ่ง (ตัวจะสั้นลง)', W / 2, 208, { size: 17, align: 'center', font: THAI_FONT });
+        text(ctx, 'กินผลไม้ให้ตัวยาว อย่าเอาหัวชนตัวคนอื่น!', W / 2, 236, { size: 17, align: 'center', font: THAI_FONT, color: '#FF5D6C' });
+        text(ctx, 'เก็บไอเทมในฟองกลม:', W / 2, 268, { size: 16, align: 'center', font: THAI_FONT });
+        ['double', 'magnet', 'speed', 'shield'].forEach((k, i) => {
+          const x = 205 + i * 120;
+          const img = ICON_IMG[k];
+          const s = 18 / Math.max(img.width, img.height);
+          ctx.drawImage(img, x - 30, 290, img.width * s, img.height * s);
+          text(ctx, ['×2', 'แม่เหล็ก', 'เร็ว', 'โล่'][i], x - 6, 300, { size: 15, font: THAI_FONT });
+        });
+        text(ctx, 'คลิกหรือแตะจอเพื่อเริ่ม', W / 2, 346, { size: 17, align: 'center', font: THAI_FONT, color: '#3FAE6A' });
       } else if (g.mode === 'over') {
         panel(ctx, 200, 130, 400, 190);
         text(ctx, 'GAME OVER', W / 2, 164, { size: 20, align: 'center', color: '#FF5D6C', shadow: INK });
