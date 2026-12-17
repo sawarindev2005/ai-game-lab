@@ -5,6 +5,8 @@
 
 ทำด้วย React + Vite, ภาพ pixel ทั้งหมดวาดด้วยโค้ด ไม่มีไฟล์รูป, เสียง 8-bit สร้างด้วย Web Audio
 
+**เว็บจริง:** https://aigamelab-th.vercel.app
+
 ## รันบนเครื่อง
 
 ```powershell
@@ -23,6 +25,17 @@ npm run build
 - **Vercel / GitHub Pages**: ใช้ `dist` เป็นโฟลเดอร์ output
 
 (เว็บใช้ลิงก์แบบ `#/games` จึงไม่ต้องตั้งค่า server เพิ่ม)
+
+## ขึ้นเว็บบน Vercel
+
+เว็บจริงอยู่ที่ **https://aigamelab-th.vercel.app** (project `ai-game-lab` ใน Vercel, preset Vite, output `dist`)
+
+- Vercel ต่อกับ repo นี้บน GitHub อยู่แล้ว **push ขึ้น branch `main` = เว็บอัปเดตเอง** ภายในไม่ถึงนาที
+- ⚠️ **commit จากบัญชีอื่นที่ไม่ใช่เจ้าของ Vercel จะไม่ deploy เอง** (ข้อจำกัดของแพ็กเกจฟรี Hobby)
+  ถ้าเพื่อนร่วมทีม push มาแล้วเว็บยังเป็นแบบเก่า ทำอย่างใดอย่างหนึ่ง:
+  1. เข้า Vercel → project `ai-game-lab` → **Deployments** → ปุ่ม `⋯` → **Create Deployment** → พิมพ์ `main` → **Deploy to Production**
+  2. หรือให้เจ้าของ project push commit ตามอีก 1 ครั้ง Vercel จะ deploy `main` ทั้งหมดรวมงานของเพื่อนด้วย
+- เช็กว่าเว็บเป็นตัวล่าสุดไหม: ดูหน้า **Deployments** ว่ารายการบนสุดตรงกับ commit ล่าสุดบน GitHub
 
 ## ไอคอน: ใช้พิกเซล ไม่ใช้อิโมจิ
 
@@ -50,7 +63,10 @@ import MyGame from './MyGame/MyGame.jsx';
   level: 1,                 // 1–4 ความยาก
   levelText: 'ง่ายสุด',
   controls: 'บอกวิธีเล่น',
-  color: '#FFD45E',         // สีพื้นหลังรูปการ์ด
+  card: {                   // สีการ์ดในหน้าเลือกเกม (ไม่ใส่ก็ได้ จะได้สีม่วงกลางๆ)
+    dark:  { accent: '#FFD45E', thumb: '#2C4C7A' },  // accent = สีขอบ+ป้ายชื่อ, thumb = พื้นรูปเกม
+    light: { accent: '#FFC93C', thumb: '#CFEFFF' },
+  },
   thumb: { rows: DINO.walk1, pal: DINO_PALETTES.yellow }, // รูปบนการ์ด (sprite จาก src/lib/sprites.js)
   component: MyGame,
   // hidden: true,          // ใส่บรรทัดนี้ = ซ่อนจากเมนู (ยังเปิดผ่านลิงก์ได้)
